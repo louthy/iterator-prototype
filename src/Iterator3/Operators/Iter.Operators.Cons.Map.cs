@@ -1,4 +1,4 @@
-using IteratorPrototype.Iterator3;
+/*using IteratorPrototype.Iterator3;
 
 namespace IteratorPrototype;
 
@@ -27,4 +27,4 @@ public static partial class IterOperators
         public static Iter<B> operator | (in IterCons4<A> lhs, in IterMap<A, B> rhs) =>
             lhs.Map(rhs.f);
     }
-}
+}*/

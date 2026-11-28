@@ -146,9 +146,9 @@ public static class IterTests
 
     public static void Basic9()
     {
-        var iter = many(1, 2) + many(3, 4) | pure;
+        var iter = many(1, 2) + many(3, 4);;
         
-        while(iter.TryGetValue(out var head, out iter))
+        foreach(var head in iter)
         {
             Console.Write($"{head} ");
         }
@@ -161,6 +161,18 @@ public static class IterTests
         var iter = many("Ross", "Rachel", "Phoebe", "Joey", "Chandler", "Monica") | index;
         
         while(iter.TryGetValue(out var head, out iter))
+        {
+            Console.Write($"{head} ");
+        }
+        
+        Console.WriteLine();
+    }
+
+    public static void Basic11()
+    {
+        var iter =  1 + (2 + (3 + (4 + empty)));
+        
+        foreach(var head in iter)
         {
             Console.Write($"{head} ");
         }

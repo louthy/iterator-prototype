@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+/*using System.Runtime.CompilerServices;
 using IteratorPrototype.Iterator3;
 
 namespace IteratorPrototype;
@@ -52,4 +52,4 @@ public static partial class IterOperators
             lhs.ToIterator()
                .Skip(rhs.amount);
     }
-}
+}*/

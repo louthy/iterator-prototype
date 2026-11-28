@@ -9,7 +9,7 @@ namespace IteratorPrototype.Iterator3;
 
 [Union]
 [SkipLocalsInit]
-public readonly struct Iter<A> : IUnion, K<Iter, A>
+public readonly struct Iter<A> : IUnion, K<Iter, A>, IterSource<Iter<A>, A>
 {
     readonly Fields fields;
 
@@ -25,6 +25,7 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
             : Nil.DefaultObj;
 
     // ReSharper disable once UnusedParameter.Local
+    [MethodImpl(Optimisations.InliningOnly)]
     public Iter(Nil _)
     {
         fields = default;
@@ -38,6 +39,7 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
         f.globals.AddMutable(0xDeadBeef);
     }
     
+    [MethodImpl(Optimisations.InliningOnly)]
     public Iter(Cons<A> cons)
     {
         fields = Iter.cons(cons.Head, cons.Tail).fields;
@@ -54,6 +56,7 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
     /// <param name="nil">Nil</param>
     /// <returns>`true` if the iterable is empty, `false` otherwise</returns>
     [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     public bool TryGetValue(out Nil nil)
     {
         nil = default;
@@ -66,6 +69,7 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
     /// <param name="cons">Cons structure containing head and tail values</param>
     /// <returns>`true` if it was possible to extract a head value.</returns>
     [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     public bool TryGetValue(out Cons<A> cons)
     {
         if (TryGetValue(out var x, out var xs))
@@ -80,6 +84,7 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
         }
     }
     
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public bool TryGetValue(out A head, out Iter<A> tail)
     {
@@ -91,6 +96,7 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
         return r;
     }
 
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     internal static bool TryRef(ref Iter<A> tail, out A head)
     {
@@ -106,7 +112,20 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
     /// <param name="f">Mapping function</param>
     /// <typeparam name="B">Resulting element type</typeparam>
     /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     public Iter<B> Map<B>(Func<A, B> f) =>
+        IterAction.map(f, in this);
+
+    /// <summary>
+    /// Functor map
+    /// </summary>
+    /// <param name="f">Mapping function</param>
+    /// <typeparam name="B">Resulting element type</typeparam>
+    /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    public Iter<B> Select<B>(Func<A, B> f) =>
         IterAction.map(f, in this);
 
     /// <summary>
@@ -115,7 +134,20 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
     /// <param name="f">Bind function</param>
     /// <typeparam name="B">Resulting element type</typeparam>
     /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     public Iter<B> Bind<B>(Func<A, Iter<B>> f) =>
+        IterAction.bind(in this, f);
+
+    /// <summary>
+    /// Monad bind
+    /// </summary>
+    /// <param name="f">Bind function</param>
+    /// <typeparam name="B">Resulting element type</typeparam>
+    /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    public Iter<B> SelectMany<B>(Func<A, Iter<B>> f) =>
         IterAction.bind(in this, f);
 
     /// <summary>
@@ -126,6 +158,8 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
     /// <typeparam name="B">Intermediate element type</typeparam>
     /// <typeparam name="C">Resulting element type</typeparam>
     /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     public Iter<C> SelectMany<B, C>(Func<A, Iter<B>> bind, Func<A, B, C> project) =>
         IterAction.selectMany(in this, bind, project);
 
@@ -134,6 +168,8 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
     /// </summary>
     /// <param name="f">Predicate function</param>
     /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     public Iter<A> Filter(Func<A, bool> f) =>
         IterAction.filter(f, in this);
 
@@ -142,6 +178,8 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
     /// </summary>
     /// <param name="f">Predicate function</param>
     /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     public Iter<A> Where(Func<A, bool> f) =>
         Filter(f);
 
@@ -150,6 +188,8 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
     /// </summary>
     /// <param name="f">Choice function</param>
     /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     public Iter<B> Choose<B>(Func<A, LE.Option<B>> f) =>
         IterAction.choose(f, in this);
 
@@ -159,6 +199,8 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
     /// </summary>
     /// <typeparam name="B">Type to cast the values to</typeparam>
     /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     public Iter<B> Cast<B>() =>
         Choose<B>(x => x is B b ? b : default);
 
@@ -167,6 +209,8 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
     /// </summary>
     /// <param name="seen">Allows pre-seeding of the distinct-set with elements that have already been seen.</param>
     /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     public Iter<A> Distinct(params ReadOnlySpan<A> seen) =>
         IterAction.distinct<EqDefault<A>, A>(seen, in this);
 
@@ -175,6 +219,8 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
     /// </summary>
     /// <param name="seen">Allows pre-seeding of the distinct-set with elements that have already been seen.</param>
     /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     public Iter<A> Distinct<EqA>(params ReadOnlySpan<A> seen)
         where EqA : Eq<A> =>
         IterAction.distinct<EqA, A>(seen, in this);
@@ -185,6 +231,8 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
     /// <param name="key">Function that maps from the element-type to a key for distinct testing.</param>
     /// <param name="seen">Allows pre-seeding of the distinct-set with elements that have already been seen.</param>
     /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     public Iter<A> DistinctBy<Key>(Func<A, Key> key, params ReadOnlySpan<Key> seen) =>
         IterAction.distinct<EqDefault<Key>, Key, A>(key, seen, in this);
 
@@ -194,40 +242,106 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
     /// <param name="key">Function that maps from the element-type to a key for distinct testing.</param>
     /// <param name="seen">Allows pre-seeding of the distinct-set with elements that have already been seen.</param>
     /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     public Iter<A> DistinctBy<EqKey, Key>(Func<A, Key> key, params ReadOnlySpan<Key> seen)
         where EqKey : Eq<Key> =>
         IterAction.distinct<EqKey, Key, A>(key, seen, in this);
 
+    /// <summary>
+    /// Take up to the specified number of items. 
+    /// </summary>
+    /// <param name="amount">Amount to take</param>
+    /// <returns>Lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    public Iter<A> Take(int amount) =>
+        IterAction.take(amount, in this);
+
+    /// <summary>
+    /// Take up to the specified number of items until the predicate returns `true`. 
+    /// </summary>
+    /// <param name="f">Predicate</param>
+    /// <returns>Lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    public Iter<A> TakeUntil(Func<A, bool> f) =>
+        IterAction.takeUntil(f, in this);
+
+    /// <summary>
+    /// Take up to the specified number of items while the predicate returns `true`. 
+    /// </summary>
+    /// <param name="f">Predicate</param>
+    /// <returns>Lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    public Iter<A> TakeWhile(Func<A, bool> f) =>
+        IterAction.takeWhile(f, in this);
+
+    /// <summary>
+    /// Skip the specified number of items. 
+    /// </summary>
+    /// <param name="amount">Amount to skip</param>
+    /// <returns>Lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    public Iter<A> Skip(int amount) =>
+        IterAction.skip(amount, in this);
+
+    /// <summary>
+    /// Skip the specified number of items while the predicate returns `true`. 
+    /// </summary>
+    /// <param name="f">Predicate</param>
+    /// <returns>Lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    public Iter<A> SkipUntil(Func<A, bool> f) =>
+        IterAction.skipUntil(f, in this);
+
+    /// <summary>
+    /// Skip the specified number of items while the predicate returns `true`. 
+    /// </summary>
+    /// <param name="f">Predicate</param>
+    /// <returns>Lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    public Iter<A> SkipWhile(Func<A, bool> f) =>
+        IterAction.skipWhile(f, in this);
+    
     /*
     [MethodImpl(Optimisations.Default)]
     public Iter<A> Prepend(A value) =>
         Iter.prepend(value, in this);
         */
 
+    /*
     [MethodImpl(Optimisations.Default)]
     public static IterCombine<A> operator +(in Iter<A> lhs, in Iter<A> rhs) =>
         new(lhs, rhs);
 
-    [MethodImpl(Optimisations.Default)]
+    [MethodImpl(Optimisations.InliningOnly)]
     public static IterCons<A> operator +(in A lhs, in Iter<A> rhs) =>
         new (in lhs, in rhs);
 
-    [MethodImpl(Optimisations.Default)]
+    [MethodImpl(Optimisations.InliningOnly)]
     public static Iter<A> operator +(in Iter<A> lhs, in A rhs) =>
         Iter.combine(lhs, Iter.singleton(rhs));
+    */
     
+    /*
     [MethodImpl(Optimisations.Default)]
     public static Iter<A> operator |(IterScope _, Iter<A> rhs) =>
         IterAction.scope(in rhs);
 
-    [MethodImpl(Optimisations.Default)]
+    [MethodImpl(Optimisations.InliningOnly)]
     public static Iter<A> operator |(Iter<A> lhs, IterPure _) =>
         IterAction.pure(in lhs);
 
-    [MethodImpl(Optimisations.Default)]
+    [MethodImpl(Optimisations.InliningOnly)]
     public static Iter<A> operator |(Iter<A> lhs, IterTake rhs) =>
         IterAction.take(rhs.amount, in lhs);
 
+    */
     public static implicit operator Iter<A>(IterEmpty _)
     {
         Default(out var self);
@@ -239,8 +353,16 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
         Default(out var self);
         return self;
     }
+    
+    /// <summary>
+    /// Get an enumerator for the iterable 
+    /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    public Tr.IterableEnumerator<Iter, A> GetEnumerator() =>
+        new (this);
 
-    [MethodImpl(Optimisations.Default)]
+    [MethodImpl(Optimisations.InliningOnly)]
     internal static StackFrame Default(out Iter<A> self)
     {
         self = default;
@@ -256,14 +378,14 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
         return f;
     }
 
-    [MethodImpl(Optimisations.Default)]
+    [MethodImpl(Optimisations.InliningOnly)]
     internal static StackFrame Next(in Iter<A> current, out Iter<A> next)
     {
         next = current; // Copy
         return new StackFrame(in next.fieldsRef);
     }
 
-    [MethodImpl(Optimisations.Default)]
+    [MethodImpl(Optimisations.InliningOnly)]
     internal static StackFrame Next<B>(in Iter<A> current, out Iter<B> next)
     {
         current.CopyCast(out next); // Copy
@@ -274,14 +396,78 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>
     StackFrame Frame() =>
         new(in fieldsRef);
 
-    [MethodImpl(Optimisations.Default)]
+    [MethodImpl(Optimisations.InliningOnly)]
     internal ref Iter<B> ForceCast<B>() =>
         ref Unsafe.As<Iter<A>, Iter<B>>(ref Unsafe.AsRef(in this));        
 
-    [MethodImpl(Optimisations.Default)]
+    [MethodImpl(Optimisations.InliningOnly)]
     void CopyCast<B>(out Iter<B> next) =>
         next = Unsafe.As<Iter<A>, Iter<B>>(ref Unsafe.AsRef(in this));
 
+    [MethodImpl(Optimisations.InliningOnly)]
+    static Iter<A> IterSource<Iter<A>, A>.ToIterator(in Iter<A> action) =>
+        action;
+
     public override string ToString() =>
         $"Iter<{Log.ty<A>()}>";
+    
+    [MethodImpl(Optimisations.InliningOnly)]
+    static bool IterSource<Iter<A>, A>.TryGetValue(out Nil nil, in Iter<A> ta) =>
+        ta.TryGetValue(out nil);
+
+    [MethodImpl(Optimisations.InliningOnly)]
+    static bool IterSource<Iter<A>, A>.TryGetValue(out Cons<A> cons, in Iter<A> ta) =>
+        ta.TryGetValue(out cons);
+    
+    [MethodImpl(Optimisations.InliningOnly)]
+    static bool IterSource<Iter<A>, A>.TryGetValue(out A head, out Iter<A> tail, in Iter<A> ta) =>
+        ta.TryGetValue(out  head, out tail);
+
+    [MethodImpl(Optimisations.InliningOnly)]
+    static Iter<B> IterSource<Iter<A>, A>.Map<B>(Func<A, B> f, in Iter<A> ta) =>
+        ta.Map(f);
+
+    [MethodImpl(Optimisations.InliningOnly)]
+    static Iter<B> IterSource<Iter<A>, A>.Select<B>(Func<A, B> f, in Iter<A> ta) =>
+        ta.Map(f);
+
+    [MethodImpl(Optimisations.InliningOnly)]
+    static Iter<B> IterSource<Iter<A>, A>.Bind<B>(Func<A, Iter<B>> f, in Iter<A> ta) =>
+        ta.Bind(f);
+
+    [MethodImpl(Optimisations.InliningOnly)]
+    static Iter<C> IterSource<Iter<A>, A>.SelectMany<B, C>(Func<A, Iter<B>> bind, Func<A, B, C> project, in Iter<A> ta) =>
+        ta.SelectMany(bind, project);
+
+    [MethodImpl(Optimisations.InliningOnly)]
+    static Iter<A> IterSource<Iter<A>, A>.Filter(Func<A, bool> f, in Iter<A> ta) =>
+        ta.Filter(f);
+
+    [MethodImpl(Optimisations.InliningOnly)]
+    static Iter<A> IterSource<Iter<A>, A>.Where(Func<A, bool> f, in Iter<A> ta) =>
+        ta.Where(f);
+
+    [MethodImpl(Optimisations.InliningOnly)]
+    static Iter<B> IterSource<Iter<A>, A>.Choose<B>(Func<A, LE.Option<B>> f, in Iter<A> ta) =>
+        ta.Choose(f);
+
+    [MethodImpl(Optimisations.InliningOnly)]
+    static Iter<B> IterSource<Iter<A>, A>.Cast<B>(in Iter<A> ta) =>
+        ta.Cast<B>();
+
+    [MethodImpl(Optimisations.InliningOnly)]
+    static Iter<A> IterSource<Iter<A>, A>.Distinct(ReadOnlySpan<A> seen, in Iter<A> ta) =>
+        ta.Distinct(seen);
+
+    [MethodImpl(Optimisations.InliningOnly)]
+    static Iter<A> IterSource<Iter<A>, A>.Distinct<EqA>(ReadOnlySpan<A> seen, in Iter<A> ta) =>
+        ta.Distinct<EqA>(seen);
+
+    [MethodImpl(Optimisations.InliningOnly)]
+    static Iter<A> IterSource<Iter<A>, A>.DistinctBy<Key>(Func<A, Key> key, ReadOnlySpan<Key> seen, in Iter<A> ta) =>
+        ta.DistinctBy(key, seen);
+
+    [MethodImpl(Optimisations.InliningOnly)]
+    static Iter<A> IterSource<Iter<A>, A>.DistinctBy<EqKey, Key>(Func<A, Key> key, ReadOnlySpan<Key> seen, in Iter<A> ta) =>
+        ta.DistinctBy<EqKey, Key>(key, seen);
 }

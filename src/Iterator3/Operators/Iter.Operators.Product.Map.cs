@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+/*using System.Runtime.CompilerServices;
 using IteratorPrototype.Iterator3;
 
 namespace IteratorPrototype;
@@ -46,4 +46,4 @@ public static partial class IterOperators
         public static Iter<H> operator | (in IterProduct<A, B, C, D, E, F, G> lhs, in IterMap<A, B, C, D, E, F, G, H> rhs) =>
             lhs.Map(rhs.f);
     }
-}
+}*/

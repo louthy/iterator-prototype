@@ -4,6 +4,7 @@ namespace IteratorPrototype;
 
 public static partial class IterOperators
 {
+    /*
     extension<A, B>(IterCombine<A>)
     {
         public static Iter<B> operator | (in IterCombine<A> lhs, in IterMap<A, B> rhs) =>
@@ -26,5 +27,5 @@ public static partial class IterOperators
     {
         public static Iter<B> operator | (in IterCombine4<A> lhs, in IterMap<A, B> rhs) =>
             lhs.Map(rhs.f);
-    }
+    }*/
 }

@@ -1,4 +1,4 @@
-using IteratorPrototype.Iterator3;
+/*using IteratorPrototype.Iterator3;
 
 namespace IteratorPrototype;
 
@@ -27,4 +27,4 @@ public static partial class IterOperators
         public static Iter<A> operator | (in IterCombine4<A> lhs, in IterPure rhs) =>
             lhs;
     }
-}
+}*/

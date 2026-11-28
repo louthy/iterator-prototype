@@ -1,13 +1,24 @@
+using System.Runtime.CompilerServices;
 using IteratorPrototype.Iterator3;
 
 namespace IteratorPrototype;
 
 public static partial class IterOperators
 {
-    extension<A>(Iter<A>)
+    extension<SRC, A>(IterSource<SRC, A>)
+        where SRC : struct, IterSource<SRC, A>
     {
-        public static IterCons<A> operator +(in A a, in Iter<A> tr) =>
-            new(a, tr);
+        [MethodImpl(Optimisations.InliningOnly)]
+        public static IterCons<A> operator +(in A a, IterSource<SRC, A> tr) =>
+            new(a, SRC.ToIterator((SRC)tr));
+    }
+    
+    extension<SRC, A>(SRC)
+        where SRC : struct, IterSource<SRC>
+    {
+        [MethodImpl(Optimisations.InliningOnly)]
+        public static IterCons<A> operator +(in A a, in SRC tr) =>
+            new(a, SRC.ToIterator<A>(in tr));
     }
     
     extension<A>(IterCons<A>)
