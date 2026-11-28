@@ -307,41 +307,7 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>, IterSource<Iter<A>, A>
     [MethodImpl(Optimisations.InliningOnly)]
     public Iter<A> SkipWhile(Func<A, bool> f) =>
         IterAction.skipWhile(f, in this);
-    
-    /*
-    [MethodImpl(Optimisations.Default)]
-    public Iter<A> Prepend(A value) =>
-        Iter.prepend(value, in this);
-        */
 
-    /*
-    [MethodImpl(Optimisations.Default)]
-    public static IterCombine<A> operator +(in Iter<A> lhs, in Iter<A> rhs) =>
-        new(lhs, rhs);
-
-    [MethodImpl(Optimisations.InliningOnly)]
-    public static IterCons<A> operator +(in A lhs, in Iter<A> rhs) =>
-        new (in lhs, in rhs);
-
-    [MethodImpl(Optimisations.InliningOnly)]
-    public static Iter<A> operator +(in Iter<A> lhs, in A rhs) =>
-        Iter.combine(lhs, Iter.singleton(rhs));
-    */
-    
-    /*
-    [MethodImpl(Optimisations.Default)]
-    public static Iter<A> operator |(IterScope _, Iter<A> rhs) =>
-        IterAction.scope(in rhs);
-
-    [MethodImpl(Optimisations.InliningOnly)]
-    public static Iter<A> operator |(Iter<A> lhs, IterPure _) =>
-        IterAction.pure(in lhs);
-
-    [MethodImpl(Optimisations.InliningOnly)]
-    public static Iter<A> operator |(Iter<A> lhs, IterTake rhs) =>
-        IterAction.take(rhs.amount, in lhs);
-
-    */
     public static implicit operator Iter<A>(IterEmpty _)
     {
         Default(out var self);
