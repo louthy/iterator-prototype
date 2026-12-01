@@ -8,6 +8,9 @@ namespace IteratorPrototype;
 
 public static partial class IterableExtensions
 {
+    /// <param name="ta">Iterable structure</param>
+    /// <typeparam name="T">Type that implements the Iterable trait</typeparam>
+    /// <typeparam name="A">Element type</typeparam>
     extension<T, A>(K<T, A> ta)
         where T : Iterable<T>
     {
@@ -69,6 +72,17 @@ public static partial class IterableExtensions
         [MethodImpl(Optimisations.InliningOnly)]
         public IterableEnumerator<T, A> GetEnumerator() =>
             T.GetEnumerator(ta);
+        
+        /// <summary>
+        /// Allow values through the iterator if they return `Some` when passed to the choice function provided.
+        /// </summary>
+        /// <param name="f">Choice function</param>
+        /// <typeparam name="A">Initial element-type</typeparam>
+        /// <typeparam name="B">Output element-type</typeparam>
+        /// <returns>Projected lazy iterator</returns>
+        [Pure]
+        public Iter<B> Choose<B>(Func<A, LE.Option<B>> f) =>
+            T.Choose(f, ta);
 
         /// <summary>
         /// Show up to 50 items in string form, separated by the separator argument or a comma if no

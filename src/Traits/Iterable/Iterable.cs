@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using IteratorPrototype.Iterator3;
 using LanguageExt.ClassInstances;
+using static LanguageExt.Prelude;
 
 namespace IteratorPrototype.Traits;
 
@@ -87,7 +88,7 @@ public interface Iterable<T>
     [Pure]
     static virtual IterableEnumerator<T, A> GetEnumerator<A>(LT.K<T, A> ta) =>
         new(ta);
-
+    
     /// <summary>
     /// Returns the first element of the iterable and the rest of the iterable in a `Cons` structure.
     /// </summary>
@@ -101,6 +102,19 @@ public interface Iterable<T>
         var i = T.Forward(ta);
         return i.TryGetValue(out head, out tail);
     }
+
+    /// <summary>
+    /// Allow values through the iterator if they return `Some` when passed to the choice function provided.
+    /// </summary>
+    /// <param name="f">Choice function</param>
+    /// <param name="ta">Iterable structure</param>
+    /// <typeparam name="A">Initial element-type</typeparam>
+    /// <typeparam name="B">Output element-type</typeparam>
+    /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    static virtual Iter<B> Choose<A, B>(Func<A, LE.Option<B>> f, LT.K<T, A> ta) =>
+        ta.Forward()
+          .Choose(f);
 
     /// <summary>
     /// Convert to string 
@@ -315,6 +329,8 @@ public interface Iterable<T>
     /// </summary>
     /// <param name="f">Mapping function</param>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<B> Select<A, B>(Func<A, B> f, LT.K<T, A> ta) =>
         T.Forward(ta)
          .Map(f);
@@ -324,6 +340,8 @@ public interface Iterable<T>
     /// </summary>
     /// <param name="f">Filtering function</param>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<A> Where<A>(Func<A, bool> f, LT.K<T, A> ta) =>
         T.Forward(ta)
          .Filter(f);
@@ -333,6 +351,8 @@ public interface Iterable<T>
     /// </summary>
     /// <param name="f">Bind function</param>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<B> SelectMany<A, B>(Func<A, Iter<B>> f, LT.K<T, A> ta) =>
         T.Forward(ta)
          .Bind(f);
@@ -343,6 +363,8 @@ public interface Iterable<T>
     /// <param name="bind">Bind function</param>
     /// <param name="project">Projection function</param>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<C> SelectMany<A, B, C>(Func<A, Iter<B>> bind, Func<A, B, C> project, LT.K<T, A> ta) =>
         T.Forward(ta)
          .SelectMany(bind, project);
@@ -353,6 +375,8 @@ public interface Iterable<T>
     /// <param name="state">Initial state</param>
     /// <param name="folder">Aggregation function</param>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual S Aggregate<S, A>(S state, Func<S, A, S> folder, LT.K<T, A> ta)
     {
         foreach (var x in T.Forward(ta))
@@ -370,6 +394,8 @@ public interface Iterable<T>
     /// <param name="folder">Aggregation function</param>
     /// <param name="map">Result mapping function</param>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual R Aggregate<S, A, R>(S state, Func<S, A, S> folder, Func<S, R> map, LT.K<T, A> ta)
     {
         var ts = T.Forward(ta);
@@ -386,6 +412,8 @@ public interface Iterable<T>
     /// </summary>
     /// <param name="predicate">Predicate function that tests the condition</param>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual bool Any<A>(Func<A, bool> predicate, LT.K<T, A> ta)
     {
         var ts = T.Forward(ta);
@@ -402,6 +430,8 @@ public interface Iterable<T>
     /// </summary>
     /// <param name="predicate">Predicate function that tests the condition</param>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual bool All<A>(Func<A, bool> predicate, LT.K<T, A> ta)
     {
         var ts = T.Forward(ta);
@@ -417,6 +447,8 @@ public interface Iterable<T>
     /// Finds the average of a sequence of numbers
     /// </summary>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual A Average<A>(LT.K<T, A> ta)
         where A : INumber<A>
     {
@@ -437,6 +469,8 @@ public interface Iterable<T>
     /// </summary>
     /// <param name="map">Mapping function</param>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual B Average<A, B>(Func<A, B> map, LT.K<T, A> ta)
         where B : INumber<B>
     {
@@ -456,6 +490,8 @@ public interface Iterable<T>
     /// Returns the first element of a range, or an alternative value if the range contains no elements.
     /// </summary>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual LT.K<F, A> FirstOrAlt<F, A>(LT.K<T, A> ta)
         where F : LT.Alternative<F> =>
         T.Forward(ta)
@@ -467,6 +503,8 @@ public interface Iterable<T>
     /// Returns the first element of a range, or `None` value if the range contains no elements.
     /// </summary>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual LE.Option<A> FirstOrNone<A>(LT.K<T, A> ta) =>
         T.Forward(ta)
          .TryGetValue(out var x, out _)
@@ -477,6 +515,8 @@ public interface Iterable<T>
     /// Returns the first element of a range, or a default value if the range contains no elements.
     /// </summary>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual A? FirstOrDefault<A>(LT.K<T, A> ta) =>
         T.Forward(ta)
          .TryGetValue(out var x, out _)
@@ -487,6 +527,8 @@ public interface Iterable<T>
     /// Returns the last element of a range, or an alternative value if the range contains no elements.
     /// <param name="ta">Iterable sequence</param>
     /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual LT.K<F, A> LastOrAlt<F, A>(LT.K<T, A> ta)
         where F : LT.Alternative<F>
     {
@@ -512,6 +554,8 @@ public interface Iterable<T>
     /// Returns the last element of a range, or `None` value if the range contains no elements.
     /// </summary>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual LE.Option<A> LastOrNone<A>(LT.K<T, A> ta)
     {
         var ts = T.Forward(ta);
@@ -536,6 +580,8 @@ public interface Iterable<T>
     /// Returns the last element of a range, or a default value if the range contains no elements.
     /// </summary>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual A? LastOrDefault<A>(LT.K<T, A> ta)
     {
         var ts = T.Forward(ta);
@@ -561,6 +607,8 @@ public interface Iterable<T>
     /// </summary>
     /// <param name="count">Number of elements to skip</param>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<A> Skip<A>(int count, LT.K<T, A> ta) =>
         T.Forward(ta)
          .Skip(count);
@@ -570,6 +618,8 @@ public interface Iterable<T>
     /// </summary>
     /// <param name="predicate">Keep skipping elements while this predicate returns `true`</param>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<A> SkipWhile<A>(Func<A, bool> predicate, LT.K<T, A> ta) =>
         T.Forward(ta)
          .SkipWhile(predicate);
@@ -579,6 +629,8 @@ public interface Iterable<T>
     /// </summary>
     /// <param name="predicate">Keep skipping elements until this predicate returns `true`</param>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<A> SkipUntil<A>(Func<A, bool> predicate, LT.K<T, A> ta) =>
         T.Forward(ta)
          .SkipUntil(predicate);
@@ -588,6 +640,8 @@ public interface Iterable<T>
     /// </summary>
     /// <param name="count">Number of elements to take</param>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<A> Take<A>(int count, LT.K<T, A> ta) =>
         T.Forward(ta)
          .Take(count);
@@ -597,6 +651,8 @@ public interface Iterable<T>
     /// </summary>
     /// <param name="predicate">Keep taking elements while this predicate returns `true`</param>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<A> TakeWhile<A>(Func<A, bool> predicate, LT.K<T, A> ta) =>
         T.Forward(ta)
          .TakeWhile(predicate);
@@ -606,6 +662,8 @@ public interface Iterable<T>
     /// </summary>
     /// <param name="predicate">Keep taking elements until this predicate returns `true`</param>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<A> TakeUntil<A>(Func<A, bool> predicate, LT.K<T, A> ta) =>
         T.Forward(ta)
          .TakeUntil(predicate);
@@ -614,6 +672,8 @@ public interface Iterable<T>
     /// Filter out items that don't match the specified type.
     /// </summary>
     /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<B> Cast<A, B>(LT.K<T, A> ta) =>
         T.Forward(ta)
          .Cast<B>();
@@ -628,6 +688,8 @@ public interface Iterable<T>
     /// And because the resulting array-type is also an `Iterable`, all of the `Iterable` operators can continue to work
     /// on the reversed-set.
     /// </remarks>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Arr<A> Reverse<A>(LT.K<T, A> ta)
     {
         var w  = LE.ArrayWriter<A>.Init();
@@ -647,6 +709,8 @@ public interface Iterable<T>
     /// <param name="seen">Allows pre-seeding of the distinct-set with elements that have already been seen.</param>
     /// <param name="ta">Iterable sequence</param>
     /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<A> Distinct<EqA, A>(ReadOnlySpan<A> seen, LT.K<T, A> ta)
         where EqA : LT.Eq<A> =>
         T.Forward(ta)
@@ -659,6 +723,8 @@ public interface Iterable<T>
     /// <param name="seen">Allows pre-seeding of the distinct-set with elements that have already been seen.</param>
     /// <param name="ta">Iterable sequence</param>
     /// <returns>Projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<A> DistinctBy<EqKey, Key, A>(Func<A, Key> key, ReadOnlySpan<Key> seen, LT.K<T, A> ta)
         where EqKey : LT.Eq<Key> =>
         T.Forward(ta)
@@ -670,6 +736,8 @@ public interface Iterable<T>
     /// <param name="value">Non-null value to append</param>
     /// <param name="ta">Iterable sequence</param>
     /// <returns>Transformed lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<A> Append<A>(in A value, LT.K<T, A> ta) =>
         value is null
             ? T.Forward(ta)
@@ -681,6 +749,8 @@ public interface Iterable<T>
     /// <param name="value">Non-null value to prepend</param>
     /// <param name="ta">Iterable sequence</param>
     /// <returns>Transformed lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<A> Prepend<A>(in A value, LT.K<T, A> ta) =>
         value is null
             ? T.Forward(ta)
@@ -693,6 +763,8 @@ public interface Iterable<T>
     /// <param name="ty">Second sequence</param>
     /// <typeparam name="A">Element type</typeparam>
     /// <returns>Concatenated sequence</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<A> Concat<A>(LT.K<T, A> tx, LT.K<T, A> ty) =>
         Iter.flatten(tx.Forward(), ty.Forward());
 
@@ -706,6 +778,8 @@ public interface Iterable<T>
     /// <param name="ta">Iterable sequence</param>
     /// <typeparam name="A">Element type</typeparam>
     /// <returns>True if the `value` is contained in the iterable sequence</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual bool Contains<A>(in A value, LT.K<T, A> ta) =>
         T.Contains(in value, EqDefault<A>.Equals, ta);
 
@@ -720,6 +794,8 @@ public interface Iterable<T>
     /// <typeparam name="EqA">Equality trait</typeparam>
     /// <typeparam name="A">Element type</typeparam>
     /// <returns>True if the `value` is contained in the iterable sequence</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual bool Contains<EqA, A>(in A value, LT.K<T, A> ta)
         where EqA : LT.Eq<A> =>
         T.Contains(in value, EqA.Equals, ta);
@@ -735,6 +811,8 @@ public interface Iterable<T>
     /// <param name="ta">Iterable sequence</param>
     /// <typeparam name="A">Element type</typeparam>
     /// <returns>True if the `value` is contained in the iterable sequence</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual bool Contains<A>(in A value, IEqualityComparer<A> eq, LT.K<T, A> ta) =>
         T.Contains(in value, eq.Equals, ta);
 
@@ -749,6 +827,8 @@ public interface Iterable<T>
     /// <param name="ta">Iterable sequence</param>
     /// <typeparam name="A">Element type</typeparam>
     /// <returns>True if the `value` is contained in the iterable sequence</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual bool Contains<A>(in A value, Func<A, A, bool> eq, LT.K<T, A> ta)
     {
         var ts = T.Forward(ta);
@@ -763,6 +843,7 @@ public interface Iterable<T>
     /// <summary>
     /// Find the minimum value in the structure
     /// </summary>
+    [Pure]
     static virtual LE.Option<A> Min<OrdA, A>(LT.K<T, A> ta)
         where OrdA : LT.Ord<A>
     {
@@ -788,6 +869,7 @@ public interface Iterable<T>
     /// <summary>
     /// Find the maximum value in the structure
     /// </summary>
+    [Pure]
     static virtual LE.Option<A> Max<OrdA, A>(LT.K<T, A> ta)
         where OrdA : LT.Ord<A>
     {
@@ -818,6 +900,8 @@ public interface Iterable<T>
     /// <typeparam name="A">Element type</typeparam>
     /// <returns>The elements of the specified sequence or the default value for the element-type in a singleton
     /// collection if the sequence is empty.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<A?> DefaultIfEmpty<A>(LT.K<T, A> ta) =>
         T.Forward(ta)
          .TryGetValue(out var x, out var xs)
@@ -833,6 +917,8 @@ public interface Iterable<T>
     /// <typeparam name="A">Element type</typeparam>
     /// <returns>The elements of the specified sequence or the specified value in a singleton
     /// collection if the sequence is empty.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<A> DefaultIfEmpty<A>(A defaultValue, LT.K<T, A> ta) =>
         T.Forward(ta)
          .TryGetValue(out var x, out var xs)
@@ -852,6 +938,8 @@ public interface Iterable<T>
     /// <typeparam name="EqA">Equality trait</typeparam>
     /// <typeparam name="A">Element type</typeparam>
     /// <returns>An array that contains the set difference of the elements of two sequences.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Arr<A> Except<EqA, A>(LT.K<T, A> ta, LT.K<T, A> tb)
         where EqA : LT.Eq<A> =>
         T.Except(ta, tb, LE.Eq.Comparer<EqA, A>());
@@ -868,6 +956,8 @@ public interface Iterable<T>
     /// <param name="tb">Second sequence</param>
     /// <typeparam name="A">Element type</typeparam>
     /// <returns>An array that contains the set difference of the elements of two sequences.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Arr<A> Except<A>(LT.K<T, A> ta, LT.K<T, A> tb) =>
         T.Except(ta, tb, LE.Eq.Comparer<EqDefault<A>, A>());
 
@@ -884,6 +974,8 @@ public interface Iterable<T>
     /// <param name="comparer">Equality comparer</param>
     /// <typeparam name="A">Element type</typeparam>
     /// <returns>An array that contains the set difference of the elements of two sequences.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Arr<A> Except<A>(LT.K<T, A> ta, LT.K<T, A> tb, IEqualityComparer<A> comparer)
     {
         var xa    = new HashSet<A>(comparer);
@@ -915,6 +1007,7 @@ public interface Iterable<T>
     /// Groups the elements of a sequence according to a specified key selector function and creates a result value
     /// from each group and its key. The elements of each group are projected by using a specified function.
     /// </summary>
+    [Pure]
     static virtual Iter<C> GroupBy<Key, A, B, C>(
         Func<A, Key> keySelector,
         Func<A, B> elementSelector,
@@ -947,6 +1040,8 @@ public interface Iterable<T>
     /// Groups the elements of a sequence according to a specified key selector function and creates a result value
     /// from each group and its key. The elements of each group are projected by using a specified function.
     /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<C> GroupBy<Key, A, B, C>(
         Func<A, Key> keySelector,
         Func<A, B> elementSelector,
@@ -959,6 +1054,8 @@ public interface Iterable<T>
     /// Groups the elements of a sequence according to a specified key selector function and creates a result value
     /// from each group and its key. The elements of each group are projected by using a specified function.
     /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<C> GroupBy<EqKey, Key, A, B, C>(
         Func<A, Key> keySelector,
         Func<A, B> elementSelector,
@@ -972,6 +1069,8 @@ public interface Iterable<T>
     /// Groups the elements of a sequence according to a specified key selector function and creates a result value
     /// from each group and its key. The elements of each group are projected by using a specified function.
     /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<Group<Key, B>> GroupBy<Key, A, B>(
         Func<A, Key> keySelector,
         Func<A, B> elementSelector,
@@ -988,6 +1087,8 @@ public interface Iterable<T>
     /// Groups the elements of a sequence according to a specified key selector function and creates a result value
     /// from each group and its key. The elements of each group are projected by using a specified function.
     /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<Group<Key, B>> GroupBy<Key, A, B>(
         Func<A, Key> keySelector,
         Func<A, B> elementSelector,
@@ -999,6 +1100,8 @@ public interface Iterable<T>
     /// Groups the elements of a sequence according to a specified key selector function and creates a result value
     /// from each group and its key. The elements of each group are projected by using a specified function.
     /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<Group<Key, B>> GroupBy<EqKey, Key, A, B>(
         Func<A, Key> keySelector,
         Func<A, B> elementSelector,
@@ -1011,6 +1114,8 @@ public interface Iterable<T>
     /// Groups the elements of a sequence according to a specified key selector function and creates a result value
     /// from each group and its key.
     /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<B> GroupBy<Key, A, B>(
         Func<A, Key> keySelector,
         Func<Key, Iter<A>, B> resultSelector,
@@ -1027,6 +1132,8 @@ public interface Iterable<T>
     /// Groups the elements of a sequence according to a specified key selector function and creates a result value
     /// from each group and its key.
     /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<B> GroupBy<Key, A, B>(
         Func<A, Key> keySelector,
         Func<Key, Iter<A>, B> resultSelector,
@@ -1038,6 +1145,8 @@ public interface Iterable<T>
     /// Groups the elements of a sequence according to a specified key selector function and creates a result value
     /// from each group and its key.
     /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<B> GroupBy<EqKey, Key, A, B>(
         Func<A, Key> keySelector,
         Func<Key, Iter<A>, B> resultSelector,
@@ -1049,6 +1158,8 @@ public interface Iterable<T>
     /// <summary>
     /// Groups the elements of a sequence according to a specified key selector function.
     /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<Group<Key, A>> GroupBy<Key, A>(
         Func<A, Key> keySelector,
         IEqualityComparer<Key> comparer,
@@ -1063,6 +1174,8 @@ public interface Iterable<T>
     /// <summary>
     /// Groups the elements of a sequence according to a specified key selector function.
     /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<Group<Key, A>> GroupBy<Key, A>(
         Func<A, Key> keySelector,
         LT.K<T, A> ta)
@@ -1072,6 +1185,8 @@ public interface Iterable<T>
     /// <summary>
     /// Groups the elements of a sequence according to a specified key selector function.
     /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<Group<Key, A>> GroupBy<EqKey, Key, A>(
         Func<A, Key> keySelector,
         LT.K<T, A> ta)
@@ -1095,6 +1210,7 @@ public interface Iterable<T>
     /// <typeparam name="C">The type of the result elements.</typeparam>
     /// <returns>An iterator that contains elements of type `C` that are obtained by performing a grouped join
     /// on two sequences.</returns>
+    [Pure]
     static virtual Iter<C> GroupJoin<Key, A, B, C>(
         Func<A, Key> keySelectorA,
         Func<B, Key> keySelectorB,
@@ -1142,6 +1258,8 @@ public interface Iterable<T>
     /// <typeparam name="C">The type of the result elements.</typeparam>
     /// <returns>An iterator that contains elements of type `C` that are obtained by performing a grouped join
     /// on two sequences.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<C> GroupJoin<EqKey, Key, A, B, C>(
         Func<A, Key> keySelectorA,
         Func<B, Key> keySelectorB,
@@ -1165,6 +1283,8 @@ public interface Iterable<T>
     /// <typeparam name="B">The type of the elements of the second sequence.</typeparam>
     /// <returns>An iterator that contains grouping elements that are obtained by performing a grouped join
     /// on two sequences.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<Group<A, B>> GroupJoin<Key, A, B>(
         Func<A, Key> keySelectorA,
         Func<B, Key> keySelectorB,
@@ -1192,6 +1312,8 @@ public interface Iterable<T>
     /// <typeparam name="B">The type of the elements of the second sequence.</typeparam>
     /// <returns>An iterator that contains grouping elements that are obtained by performing a grouped join
     /// on two sequences.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<Group<A, B>> GroupJoin<EqKey, Key, A, B>(
         Func<A, Key> keySelectorA,
         Func<B, Key> keySelectorB,
@@ -1221,6 +1343,8 @@ public interface Iterable<T>
     /// <typeparam name="C">The type of the result elements.</typeparam>
     /// <returns>An iterator that contains elements of type `C` that are obtained by performing a grouped join
     /// on two sequences.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<C> GroupJoin<Key, A, B, C>(
         Func<A, Key> keySelectorA,
         Func<B, Key> keySelectorB,
@@ -1242,6 +1366,8 @@ public interface Iterable<T>
     /// <typeparam name="B">The type of the elements of the second sequence.</typeparam>
     /// <returns>An iterator that contains grouping elements that are obtained by performing a grouped join
     /// on two sequences.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<Group<A, B>> GroupJoin<Key, A, B>(
         Func<A, Key> keySelectorA,
         Func<B, Key> keySelectorB,
@@ -1316,6 +1442,8 @@ public interface Iterable<T>
     /// <typeparam name="B">The type of the elements of the second sequence.</typeparam>
     /// <typeparam name="C">The type of the result elements.</typeparam>
     /// <returns>A sequence of values that represent the inner-join of the two input sequences.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<C> Join<EqKey, Key, A, B, C>(
         Func<A, Key> keySelectorA,
         Func<B, Key> keySelectorB,
@@ -1340,6 +1468,8 @@ public interface Iterable<T>
     /// <typeparam name="B">The type of the elements of the second sequence.</typeparam>
     /// <typeparam name="C">The type of the result elements.</typeparam>
     /// <returns>A sequence of values that represent the inner-join of the two input sequences.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
     static virtual Iter<C> Join<Key, A, B, C>(
         Func<A, Key> keySelectorA,
         Func<B, Key> keySelectorB,
@@ -1349,5 +1479,127 @@ public interface Iterable<T>
         where Key : notnull =>
         T.Join(keySelectorA, keySelectorB, resultSelector, LE.Eq.Comparer<EqDefault<Key>, Key>(), ta, tb);
     
-}
+    /// <summary>
+    /// Intersect two sequences by mapping each value in the sequence to a key and only the elements
+    /// that have a key in both sequences will be retained in the output.
+    /// </summary>
+    /// <param name="keySelector">Mapping from the element value to the key value</param>
+    /// <param name="comparer">Bespoke comparer of keys</param>
+    /// <param name="ta">First sequence</param>
+    /// <param name="tb">Second sequence</param>
+    /// <typeparam name="Key">Key type</typeparam>
+    /// <typeparam name="A">Element type</typeparam>
+    /// <returns></returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual Iter<A> IntersectBy<Key, A>(
+        Func<A, Key> keySelector,
+        IEqualityComparer<Key> comparer,
+        LT.K<T, A> ta,
+        LT.K<T, A> tb)
+    {
+        var set = new HashSet<Key>(comparer);
+        foreach (var b in tb)
+        {
+            var kb = keySelector(b);
+            set.Add(kb);
+        }
 
+        return ta.Choose(a => set.Contains(keySelector(a)) ? Some(a) : None);
+    }
+        
+    /// <summary>
+    /// Intersect two sequences by mapping each value in the sequence to a key and only the elements
+    /// that have a key in both sequences will be retained in the output.
+    /// </summary>
+    /// <param name="keySelector">Mapping from the element value to the key value</param>
+    /// <param name="ta">First sequence</param>
+    /// <param name="tb">Second sequence</param>
+    /// <typeparam name="EqKey">Key equality trait type</typeparam>
+    /// <typeparam name="Key">Key type</typeparam>
+    /// <typeparam name="A">Element type</typeparam>
+    /// <returns></returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual Iter<A> IntersectBy<EqKey, Key, A>(
+        Func<A, Key> keySelector,
+        LT.K<T, A> ta,
+        LT.K<T, A> tb) 
+        where EqKey : LT.Eq<Key> =>
+        T.IntersectBy(keySelector, LE.Eq.Comparer<EqKey, Key>(), ta, tb);
+        
+    /// <summary>
+    /// Intersect two sequences by mapping each value in the sequence to a key and only the elements
+    /// that have a key in both sequences will be retained in the output.
+    /// </summary>
+    /// <param name="keySelector">Mapping from the element value to the key value</param>
+    /// <param name="ta">First sequence</param>
+    /// <param name="tb">Second sequence</param>
+    /// <typeparam name="Key">Key type</typeparam>
+    /// <typeparam name="A">Element type</typeparam>
+    /// <returns></returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual Iter<A> IntersectBy<Key, A>(
+        Func<A, Key> keySelector,
+        LT.K<T, A> ta,
+        LT.K<T, A> tb) =>
+        T.IntersectBy<EqDefault<Key>, Key, A>(keySelector, ta, tb);
+    
+    /// <summary>
+    /// Intersect two sequences comparing each value in the sequence and only the elements
+    /// that match will be retained in the output.
+    /// </summary>
+    /// <param name="comparer">Bespoke comparer of keys</param>
+    /// <param name="ta">First sequence</param>
+    /// <param name="tb">Second sequence</param>
+    /// <typeparam name="A">Element type</typeparam>
+    /// <returns>Lazy iterable sequence</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual Iter<A> Intersect<A>(
+        IEqualityComparer<A> comparer,
+        LT.K<T, A> ta,
+        LT.K<T, A> tb)
+    {
+        var set = new HashSet<A>(comparer);
+        foreach (var b in tb)
+        {
+            set.Add(b);
+        }
+
+        return ta.Choose(a => set.Contains(a) ? Some(a) : None);
+    }
+        
+    /// <summary>
+    /// Intersect two sequences comparing each value in the sequence and only the elements
+    /// that match will be retained in the output.
+    /// </summary>
+    /// <param name="ta">First sequence</param>
+    /// <param name="tb">Second sequence</param>
+    /// <typeparam name="EqA">Value equality trait type</typeparam>
+    /// <typeparam name="A">Element type</typeparam>
+    /// <returns>Lazy iterable sequence</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual Iter<A> Intersect<EqA, A>(
+        LT.K<T, A> ta,
+        LT.K<T, A> tb) 
+        where EqA : LT.Eq<A> =>
+        T.Intersect(LE.Eq.Comparer<EqA, A>(), ta, tb);       
+
+    /// <summary>
+    /// Intersect two sequences comparing each value in the sequence and only the elements
+    /// that match will be retained in the output.
+    /// </summary>
+    /// <param name="ta">First sequence</param>
+    /// <param name="tb">Second sequence</param>
+    /// <typeparam name="A">Element type</typeparam>
+    /// <returns>Lazy iterable sequence</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual Iter<A> Intersect<A>(
+        LT.K<T, A> ta,
+        LT.K<T, A> tb) =>
+        T.Intersect<EqDefault<A>, A>(ta, tb);       
+}
