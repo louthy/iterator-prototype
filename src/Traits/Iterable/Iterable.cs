@@ -1483,7 +1483,6 @@ public interface Iterable<T>
         where Key : notnull =>
         T.Join(keySelectorA, keySelectorB, resultSelector, LE.Eq.Comparer<EqDefault<Key>, Key>(), ta, tb);
 
-
     /// <summary>
     /// Correlates the elements of two sequences based on matching keys.
     /// </summary>
@@ -1498,7 +1497,7 @@ public interface Iterable<T>
     /// <typeparam name="A">The type of the elements of the first sequence.</typeparam>
     /// <typeparam name="B">The type of the elements of the second sequence.</typeparam>
     /// <typeparam name="C">The type of the result elements.</typeparam>
-    /// <returns>A sequence of values that represent the inner-join of the two input sequences.</returns>
+    /// <returns>A sequence of values that represent the left-join of the two input sequences.</returns>
     static virtual Iter<C> LeftJoin<Key, A, B, C>(
         Func<A, Key> keySelectorA,
         Func<B, Key> keySelectorB,
@@ -1582,6 +1581,105 @@ public interface Iterable<T>
         LT.K<T, B> tb)
         where Key : notnull =>
         T.LeftJoin(keySelectorA, keySelectorB, resultSelector, LE.Eq.Comparer<EqDefault<Key>, Key>(), ta, tb);
+
+    /// <summary>
+    /// Correlates the elements of two sequences based on matching keys.
+    /// </summary>
+    /// <param name="keySelectorA">A function to extract the join key from each element of the first sequence.</param>
+    /// <param name="keySelectorB">A function to extract the join key from each element of the second sequence.</param>
+    /// <param name="resultSelector">Takes the element from the first sequence and the element from the second sequence
+    /// and maps to a new result-value.</param>
+    /// <param name="comparer">Bespoke comparer for comparing the keys</param>
+    /// <param name="ta">The first sequence to join.</param>
+    /// <param name="tb">The sequence to join to the first sequence.</param>
+    /// <typeparam name="Key">The type of the keys returned by the key selector functions.</typeparam>
+    /// <typeparam name="A">The type of the elements of the first sequence.</typeparam>
+    /// <typeparam name="B">The type of the elements of the second sequence.</typeparam>
+    /// <typeparam name="C">The type of the result elements.</typeparam>
+    /// <returns>A sequence of values that represent the right-join of the two input sequences.</returns>
+    static virtual Iter<C> RightJoin<Key, A, B, C>(
+        Func<A, Key> keySelectorA,
+        Func<B, Key> keySelectorB,
+        Func<A?, B, C> resultSelector,
+        IEqualityComparer<Key> comparer,
+        LT.K<T, A> ta,
+        LT.K<T, B> tb)
+        where Key : notnull =>
+        Iter.lazy(() =>
+                  {
+                      var lookup = new Dictionary<Key, List<A>>(comparer);
+                      var tsa    = T.Forward(ta);
+                      while (tsa.TryRef(out var x))
+                      {
+                          var kx = keySelectorA(x);
+
+                          if (lookup.ContainsKey(kx))
+                          {
+                              lookup[kx].Add(x);
+                          }
+                          else
+                          {
+                              lookup.Add(kx, [x]);
+                          }
+                      }
+
+                      return T.Forward(tb)
+                              .Bind(y => lookup.TryGetValue(keySelectorB(y), out var xs)
+                                             ? Iter.from(xs).Map(x => resultSelector(x, y))
+                                             : Iter.singleton(resultSelector(default, y)));
+                  });
+    
+    /// <summary>
+    /// Correlates the elements of two sequences based on matching keys.
+    /// </summary>
+    /// <param name="keySelectorA">A function to extract the join key from each element of the first sequence.</param>
+    /// <param name="keySelectorB">A function to extract the join key from each element of the second sequence.</param>
+    /// <param name="resultSelector">Takes the element from the first sequence and the element from the second sequence
+    /// and maps to a new result-value.</param>
+    /// <param name="ta">The first sequence to join.</param>
+    /// <param name="tb">The sequence to join to the first sequence.</param>
+    /// <typeparam name="EqKey">Key equality trait.</typeparam>
+    /// <typeparam name="Key">The type of the keys returned by the key selector functions.</typeparam>
+    /// <typeparam name="A">The type of the elements of the first sequence.</typeparam>
+    /// <typeparam name="B">The type of the elements of the second sequence.</typeparam>
+    /// <typeparam name="C">The type of the result elements.</typeparam>
+    /// <returns>A sequence of values that represent the right-join of the two input sequences.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual Iter<C> RightJoin<EqKey, Key, A, B, C>(
+        Func<A, Key> keySelectorA,
+        Func<B, Key> keySelectorB,
+        Func<A?, B, C> resultSelector,
+        LT.K<T, A> ta,
+        LT.K<T, B> tb)
+        where EqKey : LT.Eq<Key>
+        where Key : notnull =>
+        T.RightJoin(keySelectorA, keySelectorB, resultSelector, LE.Eq.Comparer<EqKey, Key>(), ta, tb);
+    
+    /// <summary>
+    /// Correlates the elements of two sequences based on matching keys.
+    /// </summary>
+    /// <param name="keySelectorA">A function to extract the join key from each element of the first sequence.</param>
+    /// <param name="keySelectorB">A function to extract the join key from each element of the second sequence.</param>
+    /// <param name="resultSelector">Takes the element from the first sequence and the element from the second sequence
+    /// and maps to a new result-value.</param>
+    /// <param name="ta">The first sequence to join.</param>
+    /// <param name="tb">The sequence to join to the first sequence.</param>
+    /// <typeparam name="Key">The type of the keys returned by the key selector functions.</typeparam>
+    /// <typeparam name="A">The type of the elements of the first sequence.</typeparam>
+    /// <typeparam name="B">The type of the elements of the second sequence.</typeparam>
+    /// <typeparam name="C">The type of the result elements.</typeparam>
+    /// <returns>A sequence of values that represent the right-join of the two input sequences.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual Iter<C> RightJoin<Key, A, B, C>(
+        Func<A, Key> keySelectorA,
+        Func<B, Key> keySelectorB,
+        Func<A?, B, C> resultSelector,
+        LT.K<T, A> ta,
+        LT.K<T, B> tb)
+        where Key : notnull =>
+        T.RightJoin(keySelectorA, keySelectorB, resultSelector, LE.Eq.Comparer<EqDefault<Key>, Key>(), ta, tb);
 
     /// <summary>
     /// Intersect two sequences by mapping each value in the sequence to a key and only the elements

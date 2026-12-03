@@ -22,14 +22,14 @@ public static partial class IterableExtensions
         /// <typeparam name="A">The type of the elements of the first sequence.</typeparam>
         /// <typeparam name="B">The type of the elements of the second sequence.</typeparam>
         /// <typeparam name="C">The type of the result elements.</typeparam>
-        /// <returns>A sequence of values that represent the inner-join of the two input sequences.</returns>
+        /// <returns>A sequence of values that represent the left-join of the two input sequences.</returns>
         public Iter<C> LeftJoin(
             LT.K<T, B> tb,
             Func<A, Key> keySelectorA,
             Func<B, Key> keySelectorB,
-            Func<A, B, C> resultSelector,
+            Func<A, B?, C> resultSelector,
             IEqualityComparer<Key> comparer) =>
-            T.Join(keySelectorA, keySelectorB, resultSelector, comparer, ta, tb);
+            T.LeftJoin(keySelectorA, keySelectorB, resultSelector, comparer, ta, tb);
     
         /// <summary>
         /// Correlates the elements of two sequences based on matching keys.
@@ -43,13 +43,13 @@ public static partial class IterableExtensions
         /// <typeparam name="A">The type of the elements of the first sequence.</typeparam>
         /// <typeparam name="B">The type of the elements of the second sequence.</typeparam>
         /// <typeparam name="C">The type of the result elements.</typeparam>
-        /// <returns>A sequence of values that represent the inner-join of the two input sequences.</returns>
+        /// <returns>A sequence of values that represent the left-join of the two input sequences.</returns>
         public Iter<C> LeftJoin(
             Func<A, Key> keySelectorA,
             Func<B, Key> keySelectorB,
-            Func<A, B, C> resultSelector,
+            Func<A, B?, C> resultSelector,
             LT.K<T, B> tb) =>
-            T.Join(keySelectorA, keySelectorB, resultSelector, ta, tb);
+            T.LeftJoin(keySelectorA, keySelectorB, resultSelector, ta, tb);
     }
 
     extension<EqKey, Key, T, A, B, C>(LT.K<T, A> ta)
@@ -70,12 +70,12 @@ public static partial class IterableExtensions
         /// <typeparam name="A">The type of the elements of the first sequence.</typeparam>
         /// <typeparam name="B">The type of the elements of the second sequence.</typeparam>
         /// <typeparam name="C">The type of the result elements.</typeparam>
-        /// <returns>A sequence of values that represent the inner-join of the two input sequences.</returns>
+        /// <returns>A sequence of values that represent the left-join of the two input sequences.</returns>
         public Iter<C> LeftJoin(
             LT.K<T, B> tb,
             Func<A, Key> keySelectorA,
             Func<B, Key> keySelectorB,
-            Func<A, B, C> resultSelector) =>
-            T.Join<EqKey, Key, A, B, C>(keySelectorA, keySelectorB, resultSelector, ta, tb);
+            Func<A, B?, C> resultSelector) =>
+            T.LeftJoin<EqKey, Key, A, B, C>(keySelectorA, keySelectorB, resultSelector, ta, tb);
     }
 }
