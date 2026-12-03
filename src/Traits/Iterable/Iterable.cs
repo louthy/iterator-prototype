@@ -1,6 +1,7 @@
 using System.Diagnostics.Contracts;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices.ComTypes;
 using IteratorPrototype.Iterator3;
 using LanguageExt.ClassInstances;
 using static LanguageExt.Prelude;
@@ -1014,27 +1015,28 @@ public interface Iterable<T>
         Func<Key, Iter<B>, C> resultSelector,
         IEqualityComparer<Key> comparer,
         LT.K<T, A> ta)
-        where Key : notnull
-    {
-        var dict = new Dictionary<Key, List<B>>(comparer);
-        var ts   = T.Forward(ta);
-        while (ts.TryRef(out var x))
-        {
-            var k = keySelector(x);
-            var b = elementSelector(x);
-            if (dict.ContainsKey(k))
-            {
-                dict[k].Add(b);
-            }
-            else
-            {
-                dict.Add(k, [b]);
-            }
-        }
+        where Key : notnull =>
+        Iter.lazy(() =>
+                  {
+                      var dict = new Dictionary<Key, List<B>>(comparer);
+                      var ts   = T.Forward(ta);
+                      while (ts.TryRef(out var x))
+                      {
+                          var k = keySelector(x);
+                          var b = elementSelector(x);
+                          if (dict.ContainsKey(k))
+                          {
+                              dict[k].Add(b);
+                          }
+                          else
+                          {
+                              dict.Add(k, [b]);
+                          }
+                      }
 
-        return Iter.from([.. dict])
-                   .Select(kv => resultSelector(kv.Key, Iter.from(dict[kv.Key])));
-    }
+                      return Iter.from([.. dict])
+                                 .Select(kv => resultSelector(kv.Key, Iter.from(dict[kv.Key])));
+                  });
 
     /// <summary>
     /// Groups the elements of a sequence according to a specified key selector function and creates a result value
@@ -1218,29 +1220,30 @@ public interface Iterable<T>
         IEqualityComparer<Key> comparer,
         LT.K<T, A> ta,
         LT.K<T, B> tb)
-        where Key : notnull
-    {
-        var lookup = new Dictionary<Key, List<B>>(comparer);
-        var tsb    = T.Forward(tb);
-        while (tsb.TryRef(out var y))
-        {
-            var ky = keySelectorB(y);
+        where Key : notnull =>
+        Iter.lazy(() =>
+                  {
+                      var lookup = new Dictionary<Key, List<B>>(comparer);
+                      var tsb    = T.Forward(tb);
+                      while (tsb.TryRef(out var y))
+                      {
+                          var ky = keySelectorB(y);
 
-            if (lookup.ContainsKey(ky))
-            {
-                lookup[ky].Add(y);
-            }
-            else
-            {
-                lookup.Add(ky, [y]);
-            }
-        }
+                          if (lookup.ContainsKey(ky))
+                          {
+                              lookup[ky].Add(y);
+                          }
+                          else
+                          {
+                              lookup.Add(ky, [y]);
+                          }
+                      }
 
-        return T.Forward(ta)
-                .Map(x => lookup.TryGetValue(keySelectorA(x), out var ys)
-                              ? resultSelector(x, Iter.from(ys))
-                              : resultSelector(x, Iter.empty));
-    }
+                      return T.Forward(ta)
+                              .Map(x => lookup.TryGetValue(keySelectorA(x), out var ys)
+                                            ? resultSelector(x, Iter.from(ys))
+                                            : resultSelector(x, Iter.empty));
+                  });
 
     /// <summary>
     /// Correlates the elements of two sequences based on key equality and groups the results.
@@ -1403,29 +1406,30 @@ public interface Iterable<T>
         IEqualityComparer<Key> comparer,
         LT.K<T, A> ta,
         LT.K<T, B> tb)
-        where Key : notnull
-    {
-        var lookup = new Dictionary<Key, List<B>>(comparer);
-        var tsb    = T.Forward(tb);
-        while (tsb.TryRef(out var y))
-        {
-            var ky = keySelectorB(y);
+        where Key : notnull =>
+        Iter.lazy(() =>
+                  {
+                      var lookup = new Dictionary<Key, List<B>>(comparer);
+                      var tsb    = T.Forward(tb);
+                      while (tsb.TryRef(out var y))
+                      {
+                          var ky = keySelectorB(y);
 
-            if (lookup.ContainsKey(ky))
-            {
-                lookup[ky].Add(y);
-            }
-            else
-            {
-                lookup.Add(ky, [y]);
-            }
-        }
+                          if (lookup.ContainsKey(ky))
+                          {
+                              lookup[ky].Add(y);
+                          }
+                          else
+                          {
+                              lookup.Add(ky, [y]);
+                          }
+                      }
 
-        return T.Forward(ta)
-                .Bind(x => lookup.TryGetValue(keySelectorA(x), out var ys)
-                              ? Iter.from(ys).Map(y => resultSelector(x, y))
-                              : Iter.empty);
-    }
+                      return T.Forward(ta)
+                              .Bind(x => lookup.TryGetValue(keySelectorA(x), out var ys)
+                                             ? Iter.from(ys).Map(y => resultSelector(x, y))
+                                             : Iter.empty);
+                  });
     
     /// <summary>
     /// Correlates the elements of two sequences based on matching keys.
@@ -1478,7 +1482,107 @@ public interface Iterable<T>
         LT.K<T, B> tb)
         where Key : notnull =>
         T.Join(keySelectorA, keySelectorB, resultSelector, LE.Eq.Comparer<EqDefault<Key>, Key>(), ta, tb);
+
+
+    /// <summary>
+    /// Correlates the elements of two sequences based on matching keys.
+    /// </summary>
+    /// <param name="keySelectorA">A function to extract the join key from each element of the first sequence.</param>
+    /// <param name="keySelectorB">A function to extract the join key from each element of the second sequence.</param>
+    /// <param name="resultSelector">Takes the element from the first sequence and the element from the second sequence
+    /// and maps to a new result-value.</param>
+    /// <param name="comparer">Bespoke comparer for comparing the keys</param>
+    /// <param name="ta">The first sequence to join.</param>
+    /// <param name="tb">The sequence to join to the first sequence.</param>
+    /// <typeparam name="Key">The type of the keys returned by the key selector functions.</typeparam>
+    /// <typeparam name="A">The type of the elements of the first sequence.</typeparam>
+    /// <typeparam name="B">The type of the elements of the second sequence.</typeparam>
+    /// <typeparam name="C">The type of the result elements.</typeparam>
+    /// <returns>A sequence of values that represent the inner-join of the two input sequences.</returns>
+    static virtual Iter<C> LeftJoin<Key, A, B, C>(
+        Func<A, Key> keySelectorA,
+        Func<B, Key> keySelectorB,
+        Func<A, B?, C> resultSelector,
+        IEqualityComparer<Key> comparer,
+        LT.K<T, A> ta,
+        LT.K<T, B> tb)
+        where Key : notnull =>
+        Iter.lazy(() =>
+                  {
+                      var lookup = new Dictionary<Key, List<B>>(comparer);
+                      var tsb    = T.Forward(tb);
+                      while (tsb.TryRef(out var y))
+                      {
+                          var ky = keySelectorB(y);
+
+                          if (lookup.ContainsKey(ky))
+                          {
+                              lookup[ky].Add(y);
+                          }
+                          else
+                          {
+                              lookup.Add(ky, [y]);
+                          }
+                      }
+
+                      return T.Forward(ta)
+                              .Bind(x => lookup.TryGetValue(keySelectorA(x), out var ys)
+                                             ? Iter.from(ys).Map(y => resultSelector(x, y))
+                                             : Iter.singleton(resultSelector(x, default)));
+                  });
     
+    /// <summary>
+    /// Correlates the elements of two sequences based on matching keys.
+    /// </summary>
+    /// <param name="keySelectorA">A function to extract the join key from each element of the first sequence.</param>
+    /// <param name="keySelectorB">A function to extract the join key from each element of the second sequence.</param>
+    /// <param name="resultSelector">Takes the element from the first sequence and the element from the second sequence
+    /// and maps to a new result-value.</param>
+    /// <param name="ta">The first sequence to join.</param>
+    /// <param name="tb">The sequence to join to the first sequence.</param>
+    /// <typeparam name="EqKey">Key equality trait.</typeparam>
+    /// <typeparam name="Key">The type of the keys returned by the key selector functions.</typeparam>
+    /// <typeparam name="A">The type of the elements of the first sequence.</typeparam>
+    /// <typeparam name="B">The type of the elements of the second sequence.</typeparam>
+    /// <typeparam name="C">The type of the result elements.</typeparam>
+    /// <returns>A sequence of values that represent the left-join of the two input sequences.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual Iter<C> LeftJoin<EqKey, Key, A, B, C>(
+        Func<A, Key> keySelectorA,
+        Func<B, Key> keySelectorB,
+        Func<A, B?, C> resultSelector,
+        LT.K<T, A> ta,
+        LT.K<T, B> tb)
+        where EqKey : LT.Eq<Key>
+        where Key : notnull =>
+        T.LeftJoin(keySelectorA, keySelectorB, resultSelector, LE.Eq.Comparer<EqKey, Key>(), ta, tb);
+    
+    /// <summary>
+    /// Correlates the elements of two sequences based on matching keys.
+    /// </summary>
+    /// <param name="keySelectorA">A function to extract the join key from each element of the first sequence.</param>
+    /// <param name="keySelectorB">A function to extract the join key from each element of the second sequence.</param>
+    /// <param name="resultSelector">Takes the element from the first sequence and the element from the second sequence
+    /// and maps to a new result-value.</param>
+    /// <param name="ta">The first sequence to join.</param>
+    /// <param name="tb">The sequence to join to the first sequence.</param>
+    /// <typeparam name="Key">The type of the keys returned by the key selector functions.</typeparam>
+    /// <typeparam name="A">The type of the elements of the first sequence.</typeparam>
+    /// <typeparam name="B">The type of the elements of the second sequence.</typeparam>
+    /// <typeparam name="C">The type of the result elements.</typeparam>
+    /// <returns>A sequence of values that represent the left-join of the two input sequences.</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual Iter<C> LeftJoin<Key, A, B, C>(
+        Func<A, Key> keySelectorA,
+        Func<B, Key> keySelectorB,
+        Func<A, B?, C> resultSelector,
+        LT.K<T, A> ta,
+        LT.K<T, B> tb)
+        where Key : notnull =>
+        T.LeftJoin(keySelectorA, keySelectorB, resultSelector, LE.Eq.Comparer<EqDefault<Key>, Key>(), ta, tb);
+
     /// <summary>
     /// Intersect two sequences by mapping each value in the sequence to a key and only the elements
     /// that have a key in both sequences will be retained in the output.
@@ -1496,17 +1600,18 @@ public interface Iterable<T>
         Func<A, Key> keySelector,
         IEqualityComparer<Key> comparer,
         LT.K<T, A> ta,
-        LT.K<T, A> tb)
-    {
-        var set = new HashSet<Key>(comparer);
-        foreach (var b in tb)
-        {
-            var kb = keySelector(b);
-            set.Add(kb);
-        }
+        LT.K<T, A> tb) =>
+        Iter.lazy(() =>
+                  {
+                      var set = new HashSet<Key>(comparer);
+                      foreach (var b in tb)
+                      {
+                          var kb = keySelector(b);
+                          set.Add(kb);
+                      }
 
-        return ta.Choose(a => set.Contains(keySelector(a)) ? Some(a) : None);
-    }
+                      return ta.Choose(a => set.Contains(keySelector(a)) ? Some(a) : None);
+                  });
         
     /// <summary>
     /// Intersect two sequences by mapping each value in the sequence to a key and only the elements
@@ -1545,7 +1650,7 @@ public interface Iterable<T>
         LT.K<T, A> ta,
         LT.K<T, A> tb) =>
         T.IntersectBy<EqDefault<Key>, Key, A>(keySelector, ta, tb);
-    
+
     /// <summary>
     /// Intersect two sequences comparing each value in the sequence and only the elements
     /// that match will be retained in the output.
@@ -1560,16 +1665,16 @@ public interface Iterable<T>
     static virtual Iter<A> Intersect<A>(
         IEqualityComparer<A> comparer,
         LT.K<T, A> ta,
-        LT.K<T, A> tb)
-    {
-        var set = new HashSet<A>(comparer);
-        foreach (var b in tb)
-        {
-            set.Add(b);
-        }
-
-        return ta.Choose(a => set.Contains(a) ? Some(a) : None);
-    }
+        LT.K<T, A> tb) =>
+        Iter.lazy(() =>
+                  {
+                      var set = new HashSet<A>(comparer);
+                      foreach (var b in tb)
+                      {
+                          set.Add(b);
+                      }
+                      return ta.Choose(a => set.Contains(a) ? Some(a) : None);
+                  });
         
     /// <summary>
     /// Intersect two sequences comparing each value in the sequence and only the elements
