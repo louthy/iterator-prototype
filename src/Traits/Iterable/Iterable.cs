@@ -844,9 +844,11 @@ public interface Iterable<T>
     /// <summary>
     /// Find the minimum value in the structure
     /// </summary>
+    /// <param name="comparer">Compares the values in the structure</param>
+    /// <param name="ta">Iterable structure</param>
+    /// <returns>The minimum value in the iterable structure, or `None` if the structure yields no values.</returns>
     [Pure]
-    static virtual LE.Option<A> Min<OrdA, A>(LT.K<T, A> ta)
-        where OrdA : LT.Ord<A>
+    static virtual LE.Option<A> Min<A>(IComparer<A> comparer, LT.K<T, A> ta)
     {
         A   current;
         var iter = T.Forward(ta);
@@ -861,7 +863,87 @@ public interface Iterable<T>
 
         foreach (var head in t)
         {
-            if (OrdA.Compare(head, current) < 0) current = head;
+            if (comparer.Compare(head, current) < 0) current = head;
+        }
+
+        return current;
+    }
+
+    /// <summary>
+    /// Find the minimum value in the structure
+    /// </summary>
+    /// <param name="defaultValue">Default value if the iterable structure is empty</param>
+    /// <param name="comparer">Compares the values in the structure</param>
+    /// <param name="ta">Iterable structure</param>
+    /// <returns>The minimum value in the iterable structure, or `defaultValue` if the structure yields no values.</returns>
+    [Pure]
+    static virtual A Min<A>(A defaultValue, IComparer<A> comparer, LT.K<T, A> ta) =>
+        T.Min(comparer, ta)
+         .IfNone(defaultValue);
+
+    /// <summary>
+    /// Find the minimum value in the structure
+    /// </summary>
+    /// <param name="ta">Iterable structure</param>
+    /// <returns>The minimum value in the iterable structure, or `None` if the structure yields no values.</returns>
+    [Pure]
+    static virtual LE.Option<A> Min<OrdA, A>(LT.K<T, A> ta)
+        where OrdA : LT.Ord<A> =>
+        T.Min(LE.OrdComparer<OrdA, A>.Default, ta);
+    
+    /// <summary>
+    /// Find the minimum value in the structure
+    /// </summary>
+    /// <param name="defaultValue">Default value if the iterable structure is empty</param>
+    /// <param name="ta">Iterable structure</param>
+    /// <returns>The minimum value in the iterable structure, or `defaultValue` if the structure yields no values.</returns>
+    [Pure]
+    static virtual A Min<OrdA, A>(A defaultValue, LT.K<T, A> ta)
+        where OrdA : LT.Ord<A> =>
+        T.Min(defaultValue, LE.OrdComparer<OrdA, A>.Default, ta);
+
+    /// <summary>
+    /// Find the minimum value in the structure
+    /// </summary>
+    /// <param name="ta">Iterable structure</param>
+    /// <returns>The minimum value in the iterable structure, or `None` if the structure yields no values.</returns>
+    [Pure]
+    static virtual LE.Option<A> Min<A>(LT.K<T, A> ta) =>
+        T.Min(LE.OrdComparer<OrdDefault<A>, A>.Default, ta);
+
+    /// <summary>
+    /// Find the minimum value in the structure
+    /// </summary>
+    /// <param name="defaultValue">Default value if the iterable structure is empty</param>
+    /// <param name="ta">Iterable structure</param>
+    /// <returns>The minimum value in the iterable structure, or `defaultValue` if the structure yields no values.</returns>
+    [Pure]
+    static virtual A Min<A>(A defaultValue, LT.K<T, A> ta) =>
+        T.Min(defaultValue, LE.OrdComparer<OrdDefault<A>, A>.Default, ta);
+
+    /// <summary>
+    /// Find the maximum value in the structure
+    /// </summary>
+    /// <param name="comparer">Compares the values in the structure</param>
+    /// <param name="ta">Iterable structure</param>
+    /// <returns>The maximum value in the iterable structure, or `None` if the structure yields no values.</returns>
+    [Pure]
+    static virtual LE.Option<A> Max<A>(IComparer<A> comparer, LT.K<T, A> ta)
+    {
+        A   current;
+        var iter = T.Forward(ta);
+        if (iter is Cons<A>(var h, var t))
+        {
+            current = h;
+        }
+        else
+        {
+            return default;
+        }
+
+        foreach (var head in t)
+        {
+            if (comparer.Compare(head, current) > 0) current = head;
         }
 
         return current;
@@ -870,28 +952,53 @@ public interface Iterable<T>
     /// <summary>
     /// Find the maximum value in the structure
     /// </summary>
+    /// <param name="defaultValue">Default value if the iterable structure is empty</param>
+    /// <param name="comparer">Compares the values in the structure</param>
+    /// <param name="ta">Iterable structure</param>
+    /// <returns>The maximum value in the iterable structure, or `None` if the structure yields no values.</returns>
+    [Pure]
+    static virtual A Max<A>(A defaultValue, IComparer<A> comparer, LT.K<T, A> ta) =>
+        T.Max(comparer, ta).IfNone(defaultValue);
+
+    /// <summary>
+    /// Find the maximum value in the structure
+    /// </summary>
+    /// <param name="ta">Iterable structure</param>
+    /// <returns>The maximum value in the iterable structure, or `None` if the structure yields no values.</returns>
     [Pure]
     static virtual LE.Option<A> Max<OrdA, A>(LT.K<T, A> ta)
-        where OrdA : LT.Ord<A>
-    {
-        A   current;
-        var iter = T.Forward(ta);
-        if (iter is Cons<A>(var h, var t))
-        {
-            current = h;
-        }
-        else
-        {
-            return default;
-        }
+        where OrdA : LT.Ord<A> =>
+        T.Max(LE.OrdComparer<OrdA, A>.Default, ta);
 
-        foreach (var head in t)
-        {
-            if (OrdA.Compare(head, current) > 0) current = head;
-        }
+    /// <summary>
+    /// Find the maximum value in the structure
+    /// </summary>
+    /// <param name="defaultValue">Default value if the iterable structure is empty</param>
+    /// <param name="ta">Iterable structure</param>
+    /// <returns>The maximum value in the iterable structure, or `defaultValue` if the structure yields no values.</returns>
+    [Pure]
+    static virtual A Max<OrdA, A>(A defaultValue, LT.K<T, A> ta)
+        where OrdA : LT.Ord<A> =>
+        T.Max(defaultValue, LE.OrdComparer<OrdA, A>.Default, ta);
 
-        return current;
-    }
+    /// <summary>
+    /// Find the maximum value in the structure
+    /// </summary>
+    /// <param name="ta">Iterable structure</param>
+    /// <returns>The maximum value in the iterable structure, or `None` if the structure yields no values.</returns>
+    [Pure]
+    static virtual LE.Option<A> Max<A>(LT.K<T, A> ta) =>
+        T.Max(LE.OrdComparer<OrdDefault<A>, A>.Default, ta);
+
+    /// <summary>
+    /// Find the maximum value in the structure
+    /// </summary>
+    /// <param name="defaultValue">Default value if the iterable structure is empty</param>
+    /// <param name="ta">Iterable structure</param>
+    /// <returns>The maximum value in the iterable structure, or `defaultValue` if the structure yields no values.</returns>
+    [Pure]
+    static virtual A Max<A>(A defaultValue, LT.K<T, A> ta) =>
+        T.Max(defaultValue, LE.OrdComparer<OrdDefault<A>, A>.Default, ta);
 
     /// <summary>
     /// Returns the elements of the specified sequence or the default value for the element-type in a singleton
