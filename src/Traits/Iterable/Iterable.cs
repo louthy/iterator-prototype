@@ -66,6 +66,26 @@ public interface Iterable<T>
 
         return default;
     }
+    
+    /// <summary>
+    /// Bounce the iterable to an array
+    /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual A[] ToArray<A>(LT.K<T, A> ta) =>
+        [.. T.AsSpan(ta)];
+
+    /// <summary>
+    /// Bounce the iterable to an array
+    /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual Arr<A> ToArr<A>(LT.K<T, A> ta)
+    {
+        var w = LE.ArrayWriter<A>.Init();
+        T.ToWriter(ta, ref w);
+        return w.ToArr();
+    }    
 
     /// <summary>
     /// Provide a lazy enumerable
@@ -1982,5 +2002,25 @@ public interface Iterable<T>
             if (!fa && !fb) return true;
             if (!fa || !fb || !comparer(x, y)) return false;
         }
+    }
+
+    /// <summary>
+    /// Sum all of the numeric values in the iterable sequence 
+    /// </summary>
+    /// <param name="ta">Iterable sequence of numeric values</param>
+    /// <typeparam name="A">Element type</typeparam>
+    /// <returns>The sum of the numeric values in the iterable sequence</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual A Sum<A>(LT.K<T, A> ta)
+        where A : INumber<A>
+    {
+        var ia  = T.Forward(ta);
+        var sum = A.AdditiveIdentity;
+        while (ia.TryRef(out var x))
+        {
+            sum += x;
+        }
+        return sum;
     }
 }

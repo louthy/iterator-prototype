@@ -1,6 +1,5 @@
 using System.Diagnostics.Contracts;
 using System.Runtime.CompilerServices;
-using IteratorPrototype.Iterator3;
 using IteratorPrototype.Traits;
 using LanguageExt.ClassInstances;
 
@@ -8,7 +7,9 @@ namespace IteratorPrototype;
 
 public static partial class IterableExtensions
 {
-    /// <param name="ta">First sequence</param>
+    /// <param name="ta">Iterable structure</param>
+    /// <typeparam name="T">Type that implements the Iterable trait</typeparam>
+    /// <typeparam name="A">Element type</typeparam>
     extension<T, A>(LT.K<T, A> ta)
         where T : Iterable<T>
     {
@@ -16,7 +17,6 @@ public static partial class IterableExtensions
         /// Compare two iterable sequences for equality
         /// </summary>
         /// <param name="tb">Second sequence</param>
-        /// <typeparam name="A">Element type</typeparam>
         /// <returns>True if the sequences are equal</returns>
         [Pure]
         [MethodImpl(Optimisations.InliningOnly)]
@@ -28,7 +28,6 @@ public static partial class IterableExtensions
         /// </summary>
         /// <param name="tb">Second sequence</param>
         /// <param name="comparer">Bespoke element equality comparer</param>
-        /// <typeparam name="A">Element type</typeparam>
         /// <returns>True if the sequences are equal</returns>
         [Pure]
         [MethodImpl(Optimisations.InliningOnly)]
@@ -40,7 +39,6 @@ public static partial class IterableExtensions
         /// </summary>
         /// <param name="tb">Second sequence</param>
         /// <param name="comparer">Bespoke element equality comparer</param>
-        /// <typeparam name="A">Element type</typeparam>
         /// <returns>True if the sequences are equal</returns>
         [Pure]
         [MethodImpl(Optimisations.InliningOnly)]
@@ -58,6 +56,10 @@ public static partial class IterableExtensions
         }
     }
 
+    /// <param name="ta">Iterable structure</param>
+    /// <typeparam name="EqA">Type that implements the Eq trait</typeparam>
+    /// <typeparam name="T">Type that implements the Iterable trait</typeparam>
+    /// <typeparam name="A">Element type</typeparam>
     extension<EqA, T, A>(LT.K<T, A> ta)
         where T : Iterable<T>
         where EqA : LT.Eq<A>
@@ -66,8 +68,6 @@ public static partial class IterableExtensions
         /// Compare two iterable sequences for equality
         /// </summary>
         /// <param name="tb">Second sequence</param>
-        /// <typeparam name="EqA">Element type equality trait</typeparam>
-        /// <typeparam name="A">Element type</typeparam>
         /// <returns>True if the sequences are equal</returns>
         [Pure]
         [MethodImpl(Optimisations.InliningOnly)]

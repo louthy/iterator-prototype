@@ -24,54 +24,12 @@ public static partial class IterableExtensions
             T.Forward(ta);
 
         /// <summary>
-        /// Bounce the iterable to a span
-        /// </summary>
-        [Pure]
-        [MethodImpl(Optimisations.InliningOnly)]
-        public ReadOnlySpan<A> AsSpan() =>
-            T.AsSpan(ta);
-
-        /// <summary>
-        /// Bounce the iterable to an array
-        /// </summary>
-        [Pure]
-        [MethodImpl(Optimisations.InliningOnly)]
-        public A[] ToArray() =>
-            [.. T.AsSpan(ta)];
-
-        /// <summary>
         /// Write every element of this iterable to the `ArrayWriter` provided
         /// </summary>
         /// <param name="writer">Writer to emit the elements to</param>
         [MethodImpl(Optimisations.InliningOnly)]
         public LE.Unit ToWriter(ref LE.ArrayWriter<A> writer) =>
             T.ToWriter(ta, ref writer);
-
-        /// <summary>
-        /// Get an enumerable from the iterable 
-        /// </summary>
-        [Pure]
-        [MethodImpl(Optimisations.InliningOnly)]
-        public IEnumerable<A> AsEnumerable() =>
-            T.AsEnumerable(ta);
-
-        /// <summary>
-        /// Convert to a queryable 
-        /// </summary>
-        [Pure]
-        [MethodImpl(Optimisations.InliningOnly)]
-        public IQueryable<A> AsQueryable() =>
-            // NOTE TO FUTURE ME: Don't delete this thinking it isn't required!
-            // NOTE FROM FUTURE ME: Next time you leave a message for your future self, explain your reasoning.
-            T.AsEnumerable(ta).AsQueryable();    
-
-        /// <summary>
-        /// Get an enumerator for the iterable 
-        /// </summary>
-        [Pure]
-        [MethodImpl(Optimisations.InliningOnly)]
-        public IterableEnumerator<T, A> GetEnumerator() =>
-            T.GetEnumerator(ta);
         
         /// <summary>
         /// Allow values through the iterator if they return `Some` when passed to the choice function provided.
