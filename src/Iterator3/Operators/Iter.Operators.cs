@@ -9,8 +9,8 @@ public static partial class IterOperators
     extension<A>(K<Iter, A>)
     {
         [MethodImpl(Optimisations.InliningOnly)]
-        public static Iter<A> operator +(K<Iter, A> unary) =>
-            (Iter<A>)unary;
+        public static Iter<A> operator +(K<Iter, A> ma) =>
+            (Iter<A>)ma;
     }
     
     extension<A, B>(Iter<A>)

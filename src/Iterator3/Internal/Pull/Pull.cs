@@ -233,6 +233,26 @@ static partial class Pull
     }
 
     [MethodImpl(Optimisations.InliningOnly)]
+    public static int chooseWhile<A, B>(in StackFrame frame)
+    {
+        // Get the predicate 
+        var f = PullManaged.arg1<Func<A, LE.Option<B>>>(in frame);
+        peek<A>(in frame, out var x);
+        var mb = f(x);
+        if (mb.IsSome)
+        {
+            pop<A>(in frame);
+            push(in frame, (B)mb);
+            return PullState.Continue;
+        }
+        else
+        {
+            pop<A>(in frame);
+            return PullState.Void;
+        }
+    }
+
+    [MethodImpl(Optimisations.InliningOnly)]
     public static int filter<A>(in StackFrame frame)
     {
         // Get the predicate 

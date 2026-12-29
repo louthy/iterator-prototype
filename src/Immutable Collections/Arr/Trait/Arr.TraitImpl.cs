@@ -170,9 +170,16 @@ public partial class Arr :
     }
 
     [MethodImpl(Optimisations.InliningOnly)]
-    static K<Arr, B> Monad<Arr>.Recur<A, B>(A value, Func<A, K<Arr, Next<A, B>>> f) =>
-        // TODO: We need an Iterable recur that is fast!
-        create(Monad.enumerableRecur(value, x => f(x).As().AsEnumerable()));
+    static K<Arr, B> Monad<Arr>.Recur<A, B>(A value, Func<A, K<Arr, Next<A, B>>> f)
+    {
+        var w  = ArrayWriter<B>.Init();
+        var tb = I3.Iter.recur(value, f);
+        while (tb.TryRef(out var b))
+        {
+            w.Add(b);
+        }
+        return w.ToArr();
+    }
 
     [MethodImpl(Optimisations.InliningOnly)]
     static K<Arr, B> Functor<Arr>.Map<A, B>(Func<A, B> f, K<Arr, A> ma)

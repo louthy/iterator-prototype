@@ -16,7 +16,7 @@ public partial class Iter
         where IS : unmanaged
     {
         var frame = Iter<A>.Default(out var iter);
-        Push.iterable<T, IS, A>(in frame, in ta);
+        Push.iterable<T, IS, A>(in frame, ta);
         return iter;
     }
         
@@ -28,7 +28,7 @@ public partial class Iter
     public static Iter<A> from<A>(IList<A> ta)
     {
         var frame = Iter<A>.Default(out var iter);
-        Push.ilist(in frame, in ta);
+        Push.ilist(in frame, ta);
         return iter;
     }
 }

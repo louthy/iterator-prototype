@@ -6,6 +6,13 @@ namespace IteratorPrototype;
 
 public static class IterExtensions
 {
+    extension<A>(LT.K<Iter, A> self)
+    {
+        [MethodImpl(Optimisations.InliningOnly)]
+        public Iter<A> As() =>
+            (Iter<A>)self;
+    }
+
     extension<A>(in Iter<A> self)
     {
         [MethodImpl(Optimisations.InliningOnly)]

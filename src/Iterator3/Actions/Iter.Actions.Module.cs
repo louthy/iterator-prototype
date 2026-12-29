@@ -15,6 +15,17 @@ static class IterAction
     }
     
     [MethodImpl(Optimisations.InliningOnly)]
+    public static Iter<B> recur<T, A, B>(in A value, Func<A, LT.K<T, LE.Next<A, B>>> f)
+        where T : Tr.Iterable<T>
+    {
+        Iter.singleton(value).Next<A, B>(out var iter);
+        var frame = iter.Frame();
+        return Push.recur(in frame, f)
+                   ? iter
+                   : throw new InvalidOperationException();
+    }
+    
+    [MethodImpl(Optimisations.InliningOnly)]
     public static Iter<A> take<A>(int amount, in Iter<A> ta)
     {
         var frame = ta.Next(out var ta1);
@@ -152,6 +163,15 @@ static class IterAction
         return Push.choose(in frame, f)
                    ? tb
                    : choose(f, Iter.lift(in ta));
+    }
+    
+    [MethodImpl(Optimisations.InliningOnly)]
+    public static Iter<B> chooseWhile<A, B>(Func<A, LE.Option<B>> f, in Iter<A> ta)
+    {
+        var frame = ta.Next<A, B>(out var tb);
+        return Push.chooseWhile(in frame, f)
+                   ? tb
+                   : chooseWhile(f, Iter.lift(in ta));
     }
     
     [MethodImpl(Optimisations.InliningOnly)]

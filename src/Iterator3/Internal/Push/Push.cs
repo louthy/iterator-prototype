@@ -80,6 +80,13 @@ static unsafe partial class Push
         fun(in frame, &Pull.choose<A, B>, OpReturn.CanVoidOrSkip);
 
     [MethodImpl(Optimisations.InliningOnly)]
+    public static bool chooseWhile<A, B>(in StackFrame frame, Func<A, LE.Option<B>> f) =>
+
+        arg1(in frame, f) &&
+
+        fun(in frame, &Pull.chooseWhile<A, B>, OpReturn.CanVoidOrSkip);
+
+    [MethodImpl(Optimisations.InliningOnly)]
     public static bool filter<A>(in StackFrame frame, Func<A, bool> f) =>
 
         arg1(in frame, f) &&

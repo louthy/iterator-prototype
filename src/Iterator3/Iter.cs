@@ -194,6 +194,32 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>, IterSource<Iter<A>, A>
         IterAction.choose(f, in this);
 
     /// <summary>
+    /// Allow values through the iterator if they return `Some` when passed to the function provided. Otherwise,
+    /// the iteration returns early with `None`.
+    /// </summary>
+    /// <param name="f">Choice function</param>
+    /// <returns>Optional projected lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    public Iter<B> ChooseWhile<B>(Func<A, LE.Option<B>> f) =>
+        IterAction.chooseWhile(f, in this);
+
+    /// <summary>
+    /// Cast the values in the iterator to another type. If the cast succeeds, the value will yield, otherwise
+    /// the sequence ends.
+    /// </summary>
+    /// <remarks>
+    /// NOTE: Unlike the System.Linq version of `Cast`, this won't throw an exception, it simply ends the sequence
+    /// if the casting of an element fails.
+    /// </remarks>
+    /// <typeparam name="B">Type to cast the values to</typeparam>
+    /// <returns>Lazy iterator</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    public Iter<B> Cast<B>() =>
+        ChooseWhile<B>(x => x is B b ? b : default);
+
+    /// <summary>
     /// Cast the values in the iterator to another type. If the cast succeeds, the value will yield, otherwise
     /// the value will be dropped. 
     /// </summary>
@@ -201,7 +227,7 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>, IterSource<Iter<A>, A>
     /// <returns>Projected lazy iterator</returns>
     [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
-    public Iter<B> Cast<B>() =>
+    public Iter<B> OfType<B>() =>
         Choose<B>(x => x is B b ? b : default);
 
     /// <summary>
@@ -359,7 +385,7 @@ public readonly struct Iter<A> : IUnion, K<Iter, A>, IterSource<Iter<A>, A>
     }
 
     [MethodImpl(Optimisations.InliningOnly)]
-    StackFrame Frame() =>
+    internal StackFrame Frame() =>
         new(in fieldsRef);
 
     [MethodImpl(Optimisations.InliningOnly)]

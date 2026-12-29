@@ -1,4 +1,5 @@
 #pragma warning disable CS0693 // Type parameter has the same name as the type parameter from outer type
+using System.Diagnostics.Contracts;
 using System.Runtime.CompilerServices;
 
 namespace IteratorPrototype.Iterator3;
@@ -39,6 +40,7 @@ public partial class Iter
     /// Take a number of elements
     /// </summary>
     /// <param name="amount">Number of elements to take</param>
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterTake take(int amount) => 
         new (amount);
@@ -47,6 +49,7 @@ public partial class Iter
     /// Skip a number of elements
     /// </summary>
     /// <param name="amount">Number of elements to skip</param>
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterSkip skip(int amount) => 
         new (amount);
@@ -54,10 +57,27 @@ public partial class Iter
     /// <summary>
     /// Lift a function into an iterator, such that it is evaluated on-demand, rather than now.
     /// </summary>
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static Iter<A> lazy<A>(Func<Iter<A>> f) =>
         IterAction.lazy(f);
+
+    /// <summary>
+    /// Recursively yield without causing stack-overflow exceptions
+    /// </summary>
+    /// <param name="value">Initial starting value</param>
+    /// <param name="f">Bind function that yields a sequence of `Next` values which can be either `Done` or `Loop`</param>
+    /// <typeparam name="T">Iterable trait to recursively yield from</typeparam>
+    /// <typeparam name="A">Input value type</typeparam>
+    /// <typeparam name="B">Yield value type</typeparam>
+    /// <returns></returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    public static Iter<B> recur<T, A, B>(A value, Func<A, LT.K<T, LE.Next<A, B>>> f)
+        where T : Tr.Iterable<T> =>
+        IterAction.recur(value, f);
     
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static Iter<A> forever<A>(in A value)
     {
@@ -67,6 +87,7 @@ public partial class Iter
                     : throw new ArgumentException("The size of `value` is too large for an `Iter` structure");
     }
 
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static Iter<A> singleton<A>(in A value)
     {
@@ -91,6 +112,7 @@ public partial class Iter
     /// <param name="ta">Structure to lift</param>
     /// <typeparam name="A">Value type</typeparam>
     /// <returns>Iterator</returns>
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static Iter<A> lift<A>(in Iter<A> ta)
     {
@@ -100,6 +122,7 @@ public partial class Iter
                    : throw new InvalidOperationException();
     }
 
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static Iter<A> flatten<A>(params ReadOnlySpan<Iter<A>> ts)
     {
@@ -110,6 +133,7 @@ public partial class Iter
                    : throw new InvalidOperationException();
     }
 
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static Iter<A> flatten<A>(Iter<Iter<A>> ts)
     {
@@ -119,58 +143,72 @@ public partial class Iter
                    : throw new InvalidOperationException();
     }
     
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterBind<A, B> bind<A, B>(Func<A, Iter<B>> f) =>
         new (f);
     
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterMap<A, B> map<A, B>(Func<A, B> f) =>
         new (f);
 
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterMap<A, B, C> bimap<A, B, C>(Func<A, B, C> f) =>
         new(f);
 
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterMap<A, B, C, D> trimap<A, B, C, D>(Func<A, B, C, D> f) =>
         new(f);
 
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterMap<A, B, C, D, E> quadmap<A, B, C, D, E>(Func<A, B, C, D, E> f) =>
         new(f);
 
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterMap<A, B, C, D, E, F> quadmap<A, B, C, D, E, F>(Func<A, B, C, D, E, F> f) =>
         new(f);
 
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterMap<A, B, C, D, E, F, G> pentamap<A, B, C, D, E, F, G>(Func<A, B, C, D, E, F, G> f) =>
         new(f);
 
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterMap<A, B> select<A, B>(Func<A, B> f) =>
         new (f);
 
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterMap<A, B, C> select<A, B, C>(Func<A, B, C> f) =>
         new(f);
 
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterMap<A, B, C, D> select<A, B, C, D>(Func<A, B, C, D> f) =>
         new(f);    
 
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterMap<A, B, C, D, E> select<A, B, C, D, E>(Func<A, B, C, D, E> f) =>
         new(f);    
 
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterMap<A, B, C, D, E, F> select<A, B, C, D, E, F>(Func<A, B, C, D, E, F> f) =>
         new(f);    
 
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterMap<A, B, C, D, E, F, G> select<A, B, C, D, E, F, G>(Func<A, B, C, D, E, F, G> f) =>
         new(f);    
     
+    [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
     public static IterMap<A, B, C, D, E, F, G, H> select<A, B, C, D, E, F, G, H>(Func<A, B, C, D, E, F, G, H> f) =>
         new(f);

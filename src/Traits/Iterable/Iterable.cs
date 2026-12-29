@@ -1,7 +1,6 @@
 using System.Diagnostics.Contracts;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices.ComTypes;
 using IteratorPrototype.Iterator3;
 using LanguageExt.ClassInstances;
 using static LanguageExt.Prelude;
@@ -675,9 +674,19 @@ public interface Iterable<T>
     /// <param name="ta">Iterable sequence</param>
     [Pure]
     [MethodImpl(Optimisations.InliningOnly)]
-    static virtual Iter<B> Cast<A, B>(LT.K<T, A> ta) =>
+    static virtual LE.Option<Iter<B>> Cast<A, B>(LT.K<T, A> ta) =>
         T.Forward(ta)
          .Cast<B>();
+
+    /// <summary>
+    /// Filter out items that don't match the specified type.
+    /// </summary>
+    /// <param name="ta">Iterable sequence</param>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual Iter<B> OfType<A, B>(LT.K<T, A> ta) =>
+        T.Forward(ta)
+         .OfType<B>();
 
     /// <summary>
     /// Reverse the order of the elements in a range.
@@ -1911,5 +1920,67 @@ public interface Iterable<T>
     static virtual Iter<A> Intersect<A>(
         LT.K<T, A> ta,
         LT.K<T, A> tb) =>
-        T.Intersect<EqDefault<A>, A>(ta, tb);       
+        T.Intersect<EqDefault<A>, A>(ta, tb);
+
+    /// <summary>
+    /// Compare two iterable sequences for equality
+    /// </summary>
+    /// <param name="ta">First sequence</param>
+    /// <param name="tb">Second sequence</param>
+    /// <typeparam name="EqA">Element type equality trait</typeparam>
+    /// <typeparam name="A">Element type</typeparam>
+    /// <returns>True if the sequences are equal</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual bool SequenceEqual<EqA, A>(LT.K<T, A> ta, LT.K<T, A> tb)
+        where EqA : LT.Eq<A> =>
+        T.SequenceEqual(ta, tb, LE.Eq.Comparer<EqA, A>());
+
+    /// <summary>
+    /// Compare two iterable sequences for equality
+    /// </summary>
+    /// <param name="ta">First sequence</param>
+    /// <param name="tb">Second sequence</param>
+    /// <typeparam name="A">Element type</typeparam>
+    /// <returns>True if the sequences are equal</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual bool SequenceEqual<A>(LT.K<T, A> ta, LT.K<T, A> tb) =>
+        T.SequenceEqual<EqDefault<A>, A>(ta, tb);
+
+    /// <summary>
+    /// Compare two iterable sequences for equality
+    /// </summary>
+    /// <param name="ta">First sequence</param>
+    /// <param name="tb">Second sequence</param>
+    /// <param name="comparer">Bespoke element equality comparer</param>
+    /// <typeparam name="A">Element type</typeparam>
+    /// <returns>True if the sequences are equal</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual bool SequenceEqual<A>(LT.K<T, A> ta, LT.K<T, A> tb, IEqualityComparer<A> comparer) =>
+        T.SequenceEqual(ta, tb, comparer.Equals);
+    
+    /// <summary>
+    /// Compare two iterable sequences for equality
+    /// </summary>
+    /// <param name="ta">First sequence</param>
+    /// <param name="tb">Second sequence</param>
+    /// <param name="comparer">Bespoke element equality comparer</param>
+    /// <typeparam name="A">Element type</typeparam>
+    /// <returns>True if the sequences are equal</returns>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual bool SequenceEqual<A>(LT.K<T, A> ta, LT.K<T, A> tb, Func<A, A, bool> comparer)
+    {
+        var ia = T.Forward(ta);
+        var ib = T.Forward(tb);
+        while (true)
+        {
+            var fa = ia.TryRef(out var x);
+            var fb = ib.TryRef(out var y);
+            if (!fa && !fb) return true;
+            if (!fa || !fb || !comparer(x, y)) return false;
+        }
+    }
 }

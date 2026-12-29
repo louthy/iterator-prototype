@@ -11,8 +11,17 @@ public static partial class IterableExtensions
         /// <summary>
         /// Filter out items that don't match the specified type.
         /// </summary>
-        public Iter<B> Cast<B>() =>
+        public LE.Option<Iter<B>> Cast<B>() =>
             T.Cast<A, B>(ta);
+
+        /// <summary>
+        /// Filter out items that don't match the specified type.
+        /// </summary>
+        /// <remarks>
+        ///
+        /// </remarks>
+        public Iter<B> OfType<B>() =>
+            T.OfType<A, B>(ta);
 
         /// <summary>
         /// Reverse the order of the elements in a range.
