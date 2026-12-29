@@ -86,6 +86,22 @@ public interface Iterable<T>
         T.ToWriter(ta, ref w);
         return w.ToArr();
     }    
+    
+    /// <summary>
+    /// Returns a dictionary from the sequence using the specified function.
+    /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual Dictionary<K, V> ToDictionary<K, V, A>(Func<A, K> f, Func<A, V> g, IEqualityComparer<K> comparer, LT.K<T, A> ta)
+        where K : notnull
+    {
+        var dict = new Dictionary<K, V>(comparer);
+        foreach (var item in ta)
+        {
+            dict.Add(f(item), g(item));
+        }
+        return dict;
+    }
 
     /// <summary>
     /// Provide a lazy enumerable
