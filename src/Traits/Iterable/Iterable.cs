@@ -104,6 +104,15 @@ public interface Iterable<T>
     }
 
     /// <summary>
+    /// Returns a dictionary from the sequence using the specified function.
+    /// </summary>
+    [Pure]
+    [MethodImpl(Optimisations.InliningOnly)]
+    static virtual LE.HashSet<A> ToHashSet<A>(IEqualityComparer<A> comparer, LT.K<T, A> ta) =>
+        // TODO: When you've implemented HashSet in the prototype project, allow it to take an Iterator in the constructor
+        new (ta.AsEnumerable(), true);
+
+    /// <summary>
     /// Provide a lazy enumerable
     /// </summary>
     /// <param name="ta">Iterable structure</param>

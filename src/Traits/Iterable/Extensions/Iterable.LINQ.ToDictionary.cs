@@ -11,14 +11,14 @@ public static partial class IterableExtensions
         where Key : notnull
     {
         /// <summary>
-        /// Returns a dictionary from the sequence using the specified function.
+        /// Returns a dictionary from the sequence.
         /// </summary>
         public Dictionary<Key, A> ToDictionary(Func<A, Key> f, IEqualityComparer<Key> comparer) =>
             T.ToDictionary(f, x => x, comparer, ta);
 
         
         /// <summary>
-        /// Returns a dictionary from the sequence using the specified function.
+        /// Returns a dictionary from the sequence.
         /// </summary>
         public Dictionary<Key, A> ToDictionary(Func<A, Key> f) =>
             T.ToDictionary(f, x => x, LE.Eq.Comparer<EqDefault<Key>, Key>(), ta);
@@ -29,14 +29,14 @@ public static partial class IterableExtensions
         where K : notnull
     {
         /// <summary>
-        /// Returns a dictionary from the sequence using the specified function.
+        /// Returns a dictionary from the sequence.
         /// </summary>
         public Dictionary<K, V> ToDictionary(Func<A, K> f, Func<A, V> g, IEqualityComparer<K> comparer) =>
             T.ToDictionary(f, g, comparer, ta);
 
         
         /// <summary>
-        /// Returns a dictionary from the sequence using the specified function.
+        /// Returns a dictionary from the sequence.
         /// </summary>
         public Dictionary<K, V> ToDictionary(Func<A, K> f, Func<A, V> g) =>
             T.ToDictionary(f, g, LE.Eq.Comparer<EqDefault<K>, K>(), ta);
@@ -47,14 +47,14 @@ public static partial class IterableExtensions
         where Key : notnull
     {
         /// <summary>
-        /// Returns a dictionary from the sequence using the specified function.
+        /// Returns a dictionary from the sequence.
         /// </summary>
         public Dictionary<Key, A> ToDictionary(IEqualityComparer<Key> comparer) =>
             T.ToDictionary(e => e.Key, e => e.Value, comparer, ta);
 
         
         /// <summary>
-        /// Returns a dictionary from the sequence using the specified function.
+        /// Returns a dictionary from the sequence.
         /// </summary>
         public Dictionary<Key, A> ToDictionary() =>
             T.ToDictionary(e => e.Key, e => e.Value, LE.Eq.Comparer<EqDefault<Key>, Key>(), ta);
@@ -66,14 +66,14 @@ public static partial class IterableExtensions
         where Key : notnull
     {
         /// <summary>
-        /// Returns a dictionary from the sequence using the specified function.
+        /// Returns a dictionary from the sequence.
         /// </summary>
         public Dictionary<Key, A> ToDictionary(IEqualityComparer<Key> comparer) =>
             T.ToDictionary(e => e.Key, e => e.Value, comparer, ta);
 
         
         /// <summary>
-        /// Returns a dictionary from the sequence using the specified function.
+        /// Returns a dictionary from the sequence.
         /// </summary>
         public Dictionary<Key, A> ToDictionary() =>
             T.ToDictionary(e => e.Key, e => e.Value, LE.Eq.Comparer<EqDefault<Key>, Key>(), ta);
@@ -85,7 +85,7 @@ public static partial class IterableExtensions
         where EqKey : LT.Eq<Key> 
     {
         /// <summary>
-        /// Returns a dictionary from the sequence using the specified function.
+        /// Returns a dictionary from the sequence.
         /// </summary>
         public Dictionary<Key, A> ToDictionary(Func<A, Key> f) =>
             T.ToDictionary(f, x => x, LE.Eq.Comparer<EqKey, Key>(), ta);
@@ -97,7 +97,7 @@ public static partial class IterableExtensions
         where EqKey : LT.Eq<K> 
     {
         /// <summary>
-        /// Returns a dictionary from the sequence using the specified function.
+        /// Returns a dictionary from the sequence.
         /// </summary>
         public Dictionary<K, V> ToDictionary(Func<A, K> f, Func<A, V> g) =>
             T.ToDictionary(f, g, LE.Eq.Comparer<EqKey, K>(), ta);
@@ -109,7 +109,7 @@ public static partial class IterableExtensions
         where EqKey : LT.Eq<Key> 
     {
         /// <summary>
-        /// Returns a dictionary from the sequence using the specified function.
+        /// Returns a dictionary from the sequence.
         /// </summary>
         public Dictionary<Key, A> ToDictionary() =>
             T.ToDictionary(e => e.Key, e => e.Value, LE.Eq.Comparer<EqKey, Key>(), ta);
@@ -121,7 +121,7 @@ public static partial class IterableExtensions
         where EqKey : LT.Eq<Key> 
     {
         /// <summary>
-        /// Returns a dictionary from the sequence using the specified function.
+        /// Returns a dictionary from the sequence.
         /// </summary>
         public Dictionary<Key, A> ToDictionary() =>
             T.ToDictionary(e => e.Key, e => e.Value, LE.Eq.Comparer<EqKey, Key>(), ta);
